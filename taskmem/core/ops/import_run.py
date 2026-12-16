@@ -1,4 +1,4 @@
-"""MEMORY IMPORT: write a checked `taskmem.import/1` document into a realm (docs/memory-import-design.md §3).
+"""Write a checked `taskmem.import/1` document into a realm (docs/import.md).
 
 Dry run by default. A new fact goes to the branch the plan names for it or for its topic. A fact the plan
 does not place goes, by default, to a new branch (one per source topic, else one per import source) under

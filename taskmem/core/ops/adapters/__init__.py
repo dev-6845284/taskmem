@@ -1,6 +1,6 @@
-"""MEMORY IMPORT adapters: each reads one memory system (read-only) and emits a taskmem.import/1 document
+"""Import adapters: each reads one memory system (read-only) and emits a taskmem.import/1 document
 (`to_document(src, config=None) -> dict`); `import_run.import_document` writes it. See
-docs/memory-import-design.md §5.
+docs/import.md.
 
 Reference adapters: `claude_memory` (Claude Code auto-memory), `markdown_folder` (a Markdown/Obsidian
 folder), `json_export` (a JSON/JSONL export with a configurable field mapping). `tm import <src> --adapter

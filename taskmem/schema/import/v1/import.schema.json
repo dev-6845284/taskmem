@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://taskmem.local/schema/import/v1/import",
   "title": "TaskMem memory interchange document, format taskmem.import/1",
-  "description": "What an adapter emits and `tm import` reads. One JSON document (or JSONL: a header line with format+source, then one {\"item\": kind, ...} line per item). Draft: see docs/memory-import-design.md.",
+  "description": "What an adapter emits and `tm import` reads. One JSON document (or JSONL: a header line with format+source, then one {\"item\": kind, ...} line per item). See docs/import.md.",
   "type": "object",
   "required": ["format", "source", "facts"],
   "properties": {
