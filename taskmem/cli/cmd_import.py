@@ -1,6 +1,6 @@
 """`tm import <file>`: bring another memory system's export (taskmem.import/1 JSON or JSONL) into a realm.
 
-Dry run by default; `--apply` takes a verified backup first. See docs/memory-import-design.md.
+Dry run by default; `--apply` takes a verified backup first. See docs/import.md.
 """
 from __future__ import annotations
 

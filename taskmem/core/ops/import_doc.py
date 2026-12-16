@@ -1,4 +1,4 @@
-"""MEMORY IMPORT: read and check a `taskmem.import/1` interchange document (docs/memory-import-design.md §2).
+"""Read and check a `taskmem.import/1` interchange document (docs/import.md).
 
 An adapter turns another memory system into this document; `import_run` writes it into a realm. This
 module only reads: it parses JSON or JSONL, checks the schema and the cross references, normalises the
