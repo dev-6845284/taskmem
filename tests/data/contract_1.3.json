@@ -1,0 +1,1874 @@
+{
+ "cli": [
+  "backup",
+  "backup create",
+  "backup list",
+  "backup prune",
+  "backup restore",
+  "backup run",
+  "backup status",
+  "backup verify",
+  "branch",
+  "branch archive",
+  "branch create",
+  "cluster",
+  "cluster core-place",
+  "cluster core-realm",
+  "cluster keywords",
+  "cluster match",
+  "cluster suggest",
+  "cluster tag",
+  "cluster topology",
+  "cluster wave-move",
+  "doctor",
+  "export",
+  "export graph",
+  "graph",
+  "hook",
+  "hooks-config",
+  "import",
+  "memory",
+  "memory add",
+  "memory delink",
+  "memory get",
+  "memory health",
+  "memory import",
+  "memory move",
+  "memory move-realm",
+  "memory recall",
+  "memory restore",
+  "memory summarize",
+  "memory tree",
+  "memory update",
+  "migrate",
+  "migrate dotpm",
+  "migrate w00",
+  "session",
+  "session attach",
+  "session detach",
+  "session end",
+  "session heartbeat",
+  "session list",
+  "session start",
+  "task",
+  "task brief",
+  "task create",
+  "task done",
+  "task recall",
+  "task release",
+  "task reserve",
+  "task scope",
+  "task split",
+  "task update",
+  "upgrade",
+  "upkeep",
+  "upkeep done",
+  "upkeep next",
+  "upkeep topology",
+  "usage",
+  "usage note",
+  "usage status",
+  "validate",
+  "version",
+  "wave",
+  "wave archive",
+  "wave list",
+  "wave open",
+  "wave rebalance"
+ ],
+ "contract": "taskmem.contract/1.3",
+ "tools": {
+  "branch_archive": {
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "branch_archiveArguments",
+   "type": "object"
+  },
+  "branch_create": {
+   "properties": {
+    "keywords": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Keywords"
+    },
+    "kind": {
+     "default": "branch",
+     "title": "Kind",
+     "type": "string"
+    },
+    "purpose": {
+     "title": "Purpose",
+     "type": "string"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "up": {
+     "title": "Up",
+     "type": "string"
+    }
+   },
+   "required": [
+    "up",
+    "title",
+    "purpose"
+   ],
+   "title": "branch_createArguments",
+   "type": "object"
+  },
+  "cluster_keywords": {
+   "properties": {
+    "en": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "En"
+    },
+    "lt": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Lt"
+    },
+    "replace": {
+     "default": false,
+     "title": "Replace",
+     "type": "boolean"
+    },
+    "target": {
+     "title": "Target",
+     "type": "string"
+    }
+   },
+   "required": [
+    "target"
+   ],
+   "title": "cluster_keywordsArguments",
+   "type": "object"
+  },
+  "cluster_match": {
+   "properties": {
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm"
+   ],
+   "title": "cluster_matchArguments",
+   "type": "object"
+  },
+  "cluster_suggest": {
+   "properties": {
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm"
+   ],
+   "title": "cluster_suggestArguments",
+   "type": "object"
+  },
+  "cluster_tag": {
+   "properties": {
+    "cluster": {
+     "title": "Cluster",
+     "type": "string"
+    },
+    "remove": {
+     "default": false,
+     "title": "Remove",
+     "type": "boolean"
+    },
+    "target": {
+     "title": "Target",
+     "type": "string"
+    }
+   },
+   "required": [
+    "target",
+    "cluster"
+   ],
+   "title": "cluster_tagArguments",
+   "type": "object"
+  },
+  "cluster_topology": {
+   "properties": {
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm"
+   ],
+   "title": "cluster_topologyArguments",
+   "type": "object"
+  },
+  "memory_add": {
+   "properties": {
+    "body": {
+     "title": "Body",
+     "type": "string"
+    },
+    "branch": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Branch"
+    },
+    "node": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Node"
+    },
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    },
+    "supersedes": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Supersedes"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "type": {
+     "title": "Type",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm",
+    "title",
+    "body",
+    "type"
+   ],
+   "title": "memory_addArguments",
+   "type": "object"
+  },
+  "memory_archive_plan": {
+   "properties": {
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm"
+   ],
+   "title": "memory_archive_planArguments",
+   "type": "object"
+  },
+  "memory_delink": {
+   "properties": {
+    "apply": {
+     "default": false,
+     "title": "Apply",
+     "type": "boolean"
+    },
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm"
+   ],
+   "title": "memory_delinkArguments",
+   "type": "object"
+  },
+  "memory_get": {
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "touch": {
+     "default": true,
+     "title": "Touch",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "memory_getArguments",
+   "type": "object"
+  },
+  "memory_move": {
+   "properties": {
+    "branch": {
+     "title": "Branch",
+     "type": "string"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "branch"
+   ],
+   "title": "memory_moveArguments",
+   "type": "object"
+  },
+  "memory_move_realm": {
+   "properties": {
+    "branch": {
+     "title": "Branch",
+     "type": "string"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "realm",
+    "branch"
+   ],
+   "title": "memory_move_realmArguments",
+   "type": "object"
+  },
+  "memory_recall": {
+   "properties": {
+    "expand": {
+     "default": false,
+     "title": "Expand",
+     "type": "boolean"
+    },
+    "k": {
+     "default": 10,
+     "title": "K",
+     "type": "integer"
+    },
+    "query": {
+     "title": "Query",
+     "type": "string"
+    },
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm",
+    "query"
+   ],
+   "title": "memory_recallArguments",
+   "type": "object"
+  },
+  "memory_restore": {
+   "properties": {
+    "branch": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Branch"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "memory_restoreArguments",
+   "type": "object"
+  },
+  "memory_summarize": {
+   "properties": {
+    "bullets_md": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Bullets Md"
+    },
+    "covers": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Covers"
+    },
+    "force": {
+     "default": false,
+     "title": "Force",
+     "type": "boolean"
+    },
+    "mode": {
+     "default": "plan",
+     "title": "Mode",
+     "type": "string"
+    },
+    "target": {
+     "title": "Target",
+     "type": "string"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Title"
+    }
+   },
+   "required": [
+    "target"
+   ],
+   "title": "memory_summarizeArguments",
+   "type": "object"
+  },
+  "memory_topology": {
+   "properties": {
+    "dismiss": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Dismiss"
+    },
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm"
+   ],
+   "title": "memory_topologyArguments",
+   "type": "object"
+  },
+  "memory_tree": {
+   "properties": {
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm"
+   ],
+   "title": "memory_treeArguments",
+   "type": "object"
+  },
+  "memory_update": {
+   "properties": {
+    "body": {
+     "title": "Body",
+     "type": "string"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "node": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Node"
+    },
+    "rev": {
+     "title": "Rev",
+     "type": "integer"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Title"
+    }
+   },
+   "required": [
+    "id",
+    "body",
+    "rev"
+   ],
+   "title": "memory_updateArguments",
+   "type": "object"
+  },
+  "project_archive": {
+   "properties": {
+    "archived": {
+     "default": true,
+     "title": "Archived",
+     "type": "boolean"
+    },
+    "project_id": {
+     "title": "Project Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "project_id"
+   ],
+   "title": "project_archiveArguments",
+   "type": "object"
+  },
+  "project_create": {
+   "properties": {
+    "color": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Color"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Description"
+    },
+    "icon": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Icon"
+    },
+    "parent_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Parent Id"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    }
+   },
+   "required": [
+    "title"
+   ],
+   "title": "project_createArguments",
+   "type": "object"
+  },
+  "project_get": {
+   "properties": {
+    "project_id": {
+     "title": "Project Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "project_id"
+   ],
+   "title": "project_getArguments",
+   "type": "object"
+  },
+  "project_list": {
+   "properties": {
+    "include_archived": {
+     "default": false,
+     "title": "Include Archived",
+     "type": "boolean"
+    }
+   },
+   "title": "project_listArguments",
+   "type": "object"
+  },
+  "session_attach": {
+   "properties": {
+    "force": {
+     "default": false,
+     "title": "Force",
+     "type": "boolean"
+    },
+    "node": {
+     "title": "Node",
+     "type": "string"
+    },
+    "shared": {
+     "default": false,
+     "title": "Shared",
+     "type": "boolean"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    },
+    "ticket": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ticket"
+    }
+   },
+   "required": [
+    "node",
+    "task_id"
+   ],
+   "title": "session_attachArguments",
+   "type": "object"
+  },
+  "session_detach": {
+   "properties": {
+    "node": {
+     "title": "Node",
+     "type": "string"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    }
+   },
+   "required": [
+    "node"
+   ],
+   "title": "session_detachArguments",
+   "type": "object"
+  },
+  "session_end": {
+   "properties": {
+    "node": {
+     "title": "Node",
+     "type": "string"
+    },
+    "reason": {
+     "default": "manual",
+     "title": "Reason",
+     "type": "string"
+    }
+   },
+   "required": [
+    "node"
+   ],
+   "title": "session_endArguments",
+   "type": "object"
+  },
+  "session_heartbeat": {
+   "properties": {
+    "node": {
+     "title": "Node",
+     "type": "string"
+    }
+   },
+   "required": [
+    "node"
+   ],
+   "title": "session_heartbeatArguments",
+   "type": "object"
+  },
+  "session_start": {
+   "properties": {
+    "agent_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Agent Id"
+    },
+    "agent_type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Agent Type"
+    },
+    "ai": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ai"
+    },
+    "client": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Client"
+    },
+    "cwd": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Cwd"
+    },
+    "host": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Host"
+    },
+    "parent_session_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Parent Session Id"
+    },
+    "session_id": {
+     "title": "Session Id",
+     "type": "string"
+    },
+    "transcript": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Transcript"
+    }
+   },
+   "required": [
+    "session_id"
+   ],
+   "title": "session_startArguments",
+   "type": "object"
+  },
+  "session_sweep": {
+   "properties": {
+    "dry_run": {
+     "default": false,
+     "title": "Dry Run",
+     "type": "boolean"
+    },
+    "grace_min": {
+     "default": 10,
+     "title": "Grace Min",
+     "type": "integer"
+    },
+    "stale_after_min": {
+     "default": 120,
+     "title": "Stale After Min",
+     "type": "integer"
+    }
+   },
+   "title": "session_sweepArguments",
+   "type": "object"
+  },
+  "task_archive": {
+   "properties": {
+    "archived": {
+     "default": true,
+     "title": "Archived",
+     "type": "boolean"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "task_id"
+   ],
+   "title": "task_archiveArguments",
+   "type": "object"
+  },
+  "task_brief": {
+   "properties": {
+    "realm": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Realm"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "task_id"
+   ],
+   "title": "task_briefArguments",
+   "type": "object"
+  },
+  "task_core_move_realm": {
+   "properties": {
+    "core": {
+     "title": "Core",
+     "type": "string"
+    },
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "core",
+    "realm"
+   ],
+   "title": "task_core_move_realmArguments",
+   "type": "object"
+  },
+  "task_core_place": {
+   "properties": {
+    "core": {
+     "title": "Core",
+     "type": "string"
+    },
+    "realm": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Realm"
+    },
+    "trunk": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Trunk"
+    }
+   },
+   "required": [
+    "core"
+   ],
+   "title": "task_core_placeArguments",
+   "type": "object"
+  },
+  "task_create": {
+   "properties": {
+    "acceptance": {
+     "title": "Acceptance",
+     "type": "string"
+    },
+    "deliverable": {
+     "title": "Deliverable",
+     "type": "string"
+    },
+    "depends_on": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Depends On"
+    },
+    "kind": {
+     "default": "branch",
+     "title": "Kind",
+     "type": "string"
+    },
+    "parent_task_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Parent Task Id"
+    },
+    "scope": {
+     "additionalProperties": true,
+     "title": "Scope",
+     "type": "object"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "wave_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Wave Id"
+    }
+   },
+   "required": [
+    "title",
+    "scope",
+    "deliverable",
+    "acceptance"
+   ],
+   "title": "task_createArguments",
+   "type": "object"
+  },
+  "task_done": {
+   "properties": {
+    "node": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Node"
+    },
+    "status": {
+     "default": "done",
+     "title": "Status",
+     "type": "string"
+    },
+    "summary_md": {
+     "title": "Summary Md",
+     "type": "string"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "task_id",
+    "summary_md"
+   ],
+   "title": "task_doneArguments",
+   "type": "object"
+  },
+  "task_get": {
+   "properties": {
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "task_id"
+   ],
+   "title": "task_getArguments",
+   "type": "object"
+  },
+  "task_list": {
+   "properties": {
+    "include_archived": {
+     "default": false,
+     "title": "Include Archived",
+     "type": "boolean"
+    },
+    "project_id": {
+     "title": "Project Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "project_id"
+   ],
+   "title": "task_listArguments",
+   "type": "object"
+  },
+  "task_move": {
+   "properties": {
+    "after": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "After"
+    },
+    "before": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Before"
+    },
+    "parent_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Parent Id"
+    },
+    "project_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Project Id"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    },
+    "top_level": {
+     "default": false,
+     "title": "Top Level",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "task_id"
+   ],
+   "title": "task_moveArguments",
+   "type": "object"
+  },
+  "task_recall": {
+   "properties": {
+    "expand": {
+     "default": false,
+     "title": "Expand",
+     "type": "boolean"
+    },
+    "k": {
+     "default": 10,
+     "title": "K",
+     "type": "integer"
+    },
+    "query": {
+     "title": "Query",
+     "type": "string"
+    },
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm",
+    "query"
+   ],
+   "title": "task_recallArguments",
+   "type": "object"
+  },
+  "task_release": {
+   "properties": {
+    "node": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Node"
+    },
+    "reason": {
+     "default": "",
+     "title": "Reason",
+     "type": "string"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "task_id"
+   ],
+   "title": "task_releaseArguments",
+   "type": "object"
+  },
+  "task_reserve": {
+   "properties": {
+    "by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "By"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    },
+    "ttl": {
+     "default": "10m",
+     "title": "Ttl",
+     "type": "string"
+    }
+   },
+   "required": [
+    "task_id"
+   ],
+   "title": "task_reserveArguments",
+   "type": "object"
+  },
+  "task_scope": {
+   "properties": {
+    "scope_draft": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Scope Draft"
+    },
+    "task_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Task Id"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Title"
+    }
+   },
+   "title": "task_scopeArguments",
+   "type": "object"
+  },
+  "task_search": {
+   "properties": {
+    "assignee": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Assignee"
+    },
+    "include_archived": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Include Archived"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Limit"
+    },
+    "project_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Project Id"
+    },
+    "query": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Query"
+    },
+    "status": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Status"
+    }
+   },
+   "title": "task_searchArguments",
+   "type": "object"
+  },
+  "task_split": {
+   "properties": {
+    "children": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "title": "Children",
+     "type": "array"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "task_id",
+    "children"
+   ],
+   "title": "task_splitArguments",
+   "type": "object"
+  },
+  "task_update": {
+   "properties": {
+    "depends_on": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Depends On"
+    },
+    "findings_md": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Findings Md"
+    },
+    "node": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Node"
+    },
+    "progress": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Progress"
+    },
+    "progress_md": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Progress Md"
+    },
+    "status": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Status"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Title"
+    }
+   },
+   "required": [
+    "task_id"
+   ],
+   "title": "task_updateArguments",
+   "type": "object"
+  },
+  "upkeep_done": {
+   "properties": {
+    "job": {
+     "title": "Job",
+     "type": "string"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    },
+    "realm": {
+     "default": "*",
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "job"
+   ],
+   "title": "upkeep_doneArguments",
+   "type": "object"
+  },
+  "upkeep_next": {
+   "properties": {
+    "limit": {
+     "default": 10,
+     "title": "Limit",
+     "type": "integer"
+    },
+    "realm": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Realm"
+    }
+   },
+   "title": "upkeep_nextArguments",
+   "type": "object"
+  },
+  "usage_note": {
+   "properties": {
+    "body": {
+     "title": "Body",
+     "type": "string"
+    },
+    "from_realm": {
+     "default": "taskmem",
+     "title": "From Realm",
+     "type": "string"
+    },
+    "kind": {
+     "title": "Kind",
+     "type": "string"
+    },
+    "severity": {
+     "default": "minor",
+     "title": "Severity",
+     "type": "string"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "tool": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Tool"
+    }
+   },
+   "required": [
+    "kind",
+    "title",
+    "body"
+   ],
+   "title": "usage_noteArguments",
+   "type": "object"
+  },
+  "validate": {
+   "properties": {
+    "fix": {
+     "default": false,
+     "title": "Fix",
+     "type": "boolean"
+    },
+    "scope": {
+     "default": "all",
+     "title": "Scope",
+     "type": "string"
+    }
+   },
+   "title": "validateArguments",
+   "type": "object"
+  },
+  "wave_archive": {
+   "properties": {
+    "bullets_md": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Bullets Md"
+    },
+    "force": {
+     "default": false,
+     "title": "Force",
+     "type": "boolean"
+    },
+    "mode": {
+     "default": "plan",
+     "title": "Mode",
+     "type": "string"
+    },
+    "realm": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Realm"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Title"
+    },
+    "wave_id": {
+     "title": "Wave Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "wave_id"
+   ],
+   "title": "wave_archiveArguments",
+   "type": "object"
+  },
+  "wave_archive_plan": {
+   "properties": {
+    "realm": {
+     "title": "Realm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "realm"
+   ],
+   "title": "wave_archive_planArguments",
+   "type": "object"
+  },
+  "wave_list": {
+   "properties": {
+    "core": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Core"
+    },
+    "realm": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Realm"
+    }
+   },
+   "title": "wave_listArguments",
+   "type": "object"
+  },
+  "wave_move": {
+   "properties": {
+    "core_id": {
+     "title": "Core Id",
+     "type": "string"
+    },
+    "wave_id": {
+     "title": "Wave Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "wave_id",
+    "core_id"
+   ],
+   "title": "wave_moveArguments",
+   "type": "object"
+  },
+  "wave_open": {
+   "properties": {
+    "code": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Code"
+    },
+    "core_project_id": {
+     "title": "Core Project Id",
+     "type": "string"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Description"
+    },
+    "label": {
+     "title": "Label",
+     "type": "string"
+    },
+    "realm": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Realm"
+    }
+   },
+   "required": [
+    "core_project_id",
+    "label"
+   ],
+   "title": "wave_openArguments",
+   "type": "object"
+  },
+  "wave_rebalance": {
+   "properties": {
+    "mode": {
+     "default": "plan",
+     "title": "Mode",
+     "type": "string"
+    },
+    "wave_id": {
+     "title": "Wave Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "wave_id"
+   ],
+   "title": "wave_rebalanceArguments",
+   "type": "object"
+  }
+ }
+}

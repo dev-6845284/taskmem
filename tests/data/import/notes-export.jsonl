@@ -1,0 +1,3 @@
+{"uid": "k 1", "meta": {"heading": "Backups run nightly", "kind": "project", "area": "Ops tasks"}, "text": "Backups run at 02:00 and keep 14 days.", "see": ["k2"]}
+{"uid": "k2", "meta": {"heading": "Restore drill", "kind": "procedure", "area": "Ops tasks"}, "text": "Restore one archive a month to a scratch folder.", "see": ["k 1", "gone"]}
+{"uid": "k3", "meta": {"kind": "Reference"}, "text": "The runbook lives in the ops wiki under Backups."}

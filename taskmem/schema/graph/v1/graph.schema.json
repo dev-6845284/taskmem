@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/graph/v1/graph.schema.json",
+  "title": "tram.graph/1.x",
+  "description": "The document `tm export graph` prints: TaskMem notes as nodes, their frontmatter links as edges, and one hierarchy forest. No note bodies. A minor version (tram.graph/1.1, ...) only adds optional fields; readers parse the major and ignore unknown fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "generated", "scope", "realms", "nodes", "edges", "stats", "warnings"],
+  "properties": {
+    "contract": {"type": "string", "pattern": "^tram\\.graph/1(\\.[0-9]+)?$", "description": "tram.graph/1 or a 1.x minor; TaskMem writes tram.graph/1.4 (1.1 added host, 1.2 health, 1.3 task claims, 1.4 producer.os and producer.agents)."},
+    "producer": {
+      "type": "object",
+      "description": "Who made the document: the TaskMem version, its MCP/CLI contract, the recorded vault version (null when the vault has no record) and, since 1.1, the host name of the machine the vault was read on. Additive in /1.",
+      "properties": {
+        "taskmem": {"type": "string"},
+        "contract": {"type": "string"},
+        "vault_version": {"type": ["integer", "null"]},
+        "host": {"type": "string"},
+        "tool_lease_hook": {"type": ["boolean", "null"], "description": "Optional (1.3, may be absent): whether TaskMem's PreToolUse tool-lease hook (`tm hooks install --tool-lease`) is in that host's Claude Code user settings; null when the file could not be read. Absent means unknown."},
+        "os": {"type": "string", "description": "Optional (1.4): the producing host's platform, linux | darwin | windows (others as Python names them); picks the shape of fix commands."},
+        "agents": {
+          "description": "Optional (1.4): the agent setup check of the producing host (`tm doctor --agents`), one entry per detected agent client. Statuses, closed detail codes and fix ids only: never paths, commands, hashes or tokens. Absent: older producer or --no-agents; null: the check failed.",
+          "oneOf": [{"type": "null"}, {"type": "array", "items": {"$ref": "#/$defs/agent"}}]
+        }
+      }
+    },
+    "generated": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["realms", "archived"],
+      "properties": {
+        "realms": {"oneOf": [{"type": "null"}, {"type": "array", "items": {"type": "string"}, "uniqueItems": true}]},
+        "archived": {"type": "boolean"}
+      }
+    },
+    "realms": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "nodes": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodes", "edges", "unresolved", "ms"],
+      "properties": {
+        "nodes": {"type": "integer", "minimum": 0},
+        "edges": {"type": "integer", "minimum": 0},
+        "unresolved": {"type": "integer", "minimum": 0},
+        "ms": {"type": "integer", "minimum": 0},
+        "health": {"$ref": "#/$defs/health_stats"}
+      }
+    },
+    "warnings": {"type": "array", "items": {"$ref": "#/$defs/warning"}}
+  },
+  "$defs": {
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["client", "detected", "last_seen", "checks"],
+      "properties": {
+        "client": {"enum": ["claude-code", "codex", "antigravity"], "description": "Same values as a session node's client."},
+        "detected": {"type": "array", "items": {"enum": ["cli", "config", "hooks_seen", "sessions"]}, "description": "Why the client is shown: its CLI is on PATH, its config folder exists, hooks.jsonl has rows from it, or the vault has a session node of it."},
+        "last_seen": {"type": ["string", "null"], "description": "Newest hooks.jsonl row of this client on the producing host (rows without a host count too), or null."},
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status"],
+            "properties": {
+              "id": {"enum": ["mcp", "hooks", "hook_trust", "skill", "tool_lease"]},
+              "status": {"enum": ["ok", "missing", "outdated", "unknown", "n/a"]},
+              "detail": {"enum": ["tm_missing", "other_vault", "partial", "routed", "remote", "untrusted", "modified", "disabled", "hash_rules_changed", "linked", "copy", "broken_link", "cmd_missing"]},
+              "fix": {"enum": ["claude.mcp", "claude.hooks", "claude.tool_lease", "claude.skill", "codex.mcp", "codex.hooks", "codex.trust", "codex.skill", "agy.mcp", "agy.hooks", "agy.skill"], "description": "Present only when status is missing or outdated; steps left = checks with a fix."}
+            }
+          }
+        }
+      }
+    },
+    "kind": {
+      "enum": ["realm", "core", "trunk", "branch", "fact", "summary", "tsummary", "session", "sub",
+               "project", "wave", "task"]
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "state", "realm", "title", "path", "created", "updated", "archived",
+                   "tree_parent", "depth", "order"],
+      "properties": {
+        "key": {"type": "string", "minLength": 1},
+        "kind": {"$ref": "#/$defs/kind"},
+        "state": {"type": "string"},
+        "realm": {"type": ["string", "null"]},
+        "title": {"type": "string"},
+        "path": {"type": "string", "minLength": 1},
+        "created": {"type": ["string", "null"]},
+        "updated": {"type": ["string", "null"]},
+        "archived": {"type": "boolean"},
+        "tree_parent": {"type": ["string", "null"]},
+        "depth": {"type": "integer", "minimum": 0},
+        "order": {"type": "integer", "minimum": 0},
+        "role": {"enum": ["branch", "leaf"]},
+        "progress": {"type": "number", "minimum": 0, "maximum": 100},
+        "priority": {"type": "string", "minLength": 1},
+        "size": {"type": "string", "minLength": 1},
+        "type": {"type": "string", "minLength": 1},
+        "ai": {"type": "string", "minLength": 1},
+        "client": {"type": "string", "minLength": 1},
+        "host": {"type": "string", "minLength": 1, "description": "session and sub nodes (1.1): the machine the agent runs on"},
+        "heartbeat": {"type": "string", "minLength": 1},
+        "session_id": {"type": "string", "minLength": 1},
+        "ended": {"type": "string", "minLength": 1},
+        "agent_type": {"type": "string", "minLength": 1},
+        "lease_until": {"type": "string", "minLength": 1,
+                        "description": "1.3: session/sub nodes: when the node's task claim lease ends; task nodes: the latest lease end of its holders (absent when a holder has no lease)"},
+        "holder": {"type": "string", "minLength": 1, "description": "task nodes (1.3): the session/sub node whose claim stands"},
+        "holders": {"type": "array", "minItems": 2, "items": {"type": "string"},
+                    "description": "task nodes (1.3): every live holder, when more than one (a lineage share or a double claim)"},
+        "holder_active": {"type": "string", "minLength": 1, "description": "task nodes (1.3): the holders' newest heartbeat"},
+        "reserved_until": {"type": "string", "minLength": 1, "description": "task nodes (1.3): a handoff reservation's expiry"},
+        "health": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/problem"},
+                   "description": "active facts (1.2): what `tm memory health` found; absent when nothing"}
+      }
+    },
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "target", "detail"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^[a-z_]+$",
+                 "description": "dead_link, missing_path, superseded_ref, duplicate, closed_target; readers show unknown codes as is"},
+        "severity": {"enum": ["warning", "info"]},
+        "target": {"type": "string", "description": "the link target, path or other fact key the problem is about"},
+        "detail": {"type": "string", "description": "one line for people"}
+      }
+    },
+    "health_stats": {
+      "type": "object",
+      "description": "1.2: present when the memory health check ran (not with --no-health)",
+      "additionalProperties": false,
+      "required": ["facts", "flagged", "problems", "by_code", "unchecked_paths"],
+      "properties": {
+        "facts": {"type": "integer", "minimum": 0, "description": "active facts checked"},
+        "flagged": {"type": "integer", "minimum": 0, "description": "facts with at least one problem"},
+        "problems": {"type": "integer", "minimum": 0},
+        "by_code": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "unchecked_paths": {"type": "integer", "minimum": 0,
+                            "description": "local-looking paths of another host (another user's home, a drive path on POSIX)"}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "target", "type", "tree"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "type": {"type": "string", "minLength": 1},
+        "tree": {"type": "boolean"}
+      }
+    },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "path"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^W_[A-Z_]+$"},
+        "path": {"type": "string"}
+      }
+    }
+  }
+}

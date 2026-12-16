@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/tsummary",
+  "title": "TaskMem v1 tsummary",
+  "allOf": [
+    {
+      "$ref": "common"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "tsummary"
+    },
+    "state": {
+      "enum": [
+        "active",
+        "archived"
+      ]
+    },
+    "up": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "dotpm-project"
+        ],
+        "direction": "up",
+        "cardinality": "1"
+      }
+    },
+    "wave": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "dotpm-project"
+        ],
+        "direction": "down",
+        "cardinality": "1"
+      }
+    },
+    "covers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$"
+      },
+      "minItems": 1,
+      "x-link": {
+        "target_kinds": [
+          "dotpm-task"
+        ],
+        "direction": "down",
+        "cardinality": "1..n"
+      }
+    },
+    "covers_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "dotpm ids of covers, same order; used to re-render links (F8)"
+    }
+  },
+  "required": [
+    "wave",
+    "covers"
+  ],
+  "unevaluatedProperties": false
+}

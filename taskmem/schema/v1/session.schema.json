@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/session",
+  "title": "TaskMem v1 session",
+  "allOf": [
+    {
+      "$ref": "common"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "session"
+    },
+    "up": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "realm"
+        ],
+        "direction": "up",
+        "cardinality": "1"
+      }
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "host": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cwd": {
+      "type": "string"
+    },
+    "transcript": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "dotpm-task"
+        ],
+        "direction": "down",
+        "cardinality": "0..1"
+      }
+    },
+    "task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "started": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "heartbeat": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "ended": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "state": {
+      "enum": [
+        "live",
+        "ended",
+        "stale"
+      ]
+    },
+    "ai": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+    },
+    "client": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+    },
+    "lease_until": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "TASK LOCK: the claim on task_id is valid until then (absent: while live)"
+    },
+    "claim_gen": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "TASK LOCK: the task's claim generation this node holds"
+    },
+    "claimed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "TASK LOCK: when this node claimed task_id"
+    },
+    "claim_lost": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "TASK LOCK: {task_id, by, at, why} after another node took the claim",
+      "properties": {
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "by": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "required": [
+    "session_id",
+    "host",
+    "cwd",
+    "task",
+    "task_id",
+    "started",
+    "heartbeat",
+    "ended"
+  ],
+  "unevaluatedProperties": false
+}

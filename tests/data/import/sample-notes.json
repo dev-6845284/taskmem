@@ -1,0 +1,20 @@
+{
+  "format": "taskmem.import/1",
+  "source": {"system": "demo-notes", "id": "acme-notes", "adapter": "hand@0", "exported": "2026-01-02T03:04:05Z"},
+  "topics": [
+    {"source_id": "deploy", "title": "Deploy steps", "purpose": "how the demo app ships", "keywords": ["deploy", "release"]},
+    {"source_id": "style", "title": "Report style", "purpose": "how reports look", "keywords": ["report", "style"], "parent": null}
+  ],
+  "facts": [
+    {"source_id": "n1", "title": "Releases go out on Tuesdays", "type": "project", "topic": "deploy",
+     "description": "Weekly release window", "body": "The demo app ships on Tuesday mornings. See [[n2]].",
+     "provenance": {"path": "notes/n1.txt", "created": "2025-05-01"}},
+    {"source_id": "n2", "title": "Run smoke tests before a release", "type": "feedback", "topic": "deploy",
+     "aliases": ["smoke"], "body": "Run the smoke suite first.\n\n**Why:** a broken build once shipped.",
+     "tags": ["demo/import"]},
+    {"source_id": "n3", "title": "Reports use short bullet lists", "type": "feedback", "topic": "style",
+     "body": "Keep reports to short bullets. Mentions [[elsewhere]]."}
+  ],
+  "tasks": [{"source_id": "t1", "title": "Write the release runbook", "status": "todo"}],
+  "links": [{"from": "n3", "to": "n1", "kind": "related"}]
+}

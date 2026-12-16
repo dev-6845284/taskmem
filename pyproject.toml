@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taskmem"
+version = "0.1.0"
+description = "TaskMem: tasks, sessions and layered memory for AI coding agents, as Markdown notes in one vault (MCP server, CLI, hooks)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "dev-6845284" }]
+requires-python = ">=3.11"
+keywords = ["mcp", "ai-agents", "claude-code", "memory", "tasks", "markdown"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development",
+]
+dependencies = ["pyyaml>=6", "jsonschema>=4.18", "mcp>=2.3,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff"]
+
+[project.urls]
+Repository = "https://github.com/dev-6845284/taskmem"
+Issues = "https://github.com/dev-6845284/taskmem/issues"
+
+[project.scripts]
+tm = "taskmem.cli:main"
+taskmem-mcp = "taskmem.mcp_server:main"
+tm-route = "taskmem.route:main"
+
+[tool.setuptools.packages.find]
+include = ["taskmem*"]
+
+[tool.setuptools.package-data]
+"taskmem.schema" = ["v1/*.json", "graph/v1/*.json", "import/v1/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# Code rules: ruff below, plus tests/test_code_rules.py for sizes
+# (module ≤ 400 lines, function ≤ 50 lines).
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12

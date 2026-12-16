@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/core",
+  "title": "TaskMem v1 core",
+  "allOf": [
+    {
+      "$ref": "common"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "core"
+    },
+    "state": {
+      "enum": [
+        "active"
+      ]
+    },
+    "up": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "realm"
+        ],
+        "direction": "up",
+        "cardinality": "1"
+      }
+    },
+    "scope": {
+      "const": "memory"
+    }
+  },
+  "required": [
+    "scope"
+  ],
+  "unevaluatedProperties": false
+}

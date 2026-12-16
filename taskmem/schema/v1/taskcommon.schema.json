@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/taskcommon",
+  "title": "Task-family envelope and shared keys (projects, waves, tasks under Projects/)",
+  "type": "object",
+  "properties": {
+    "tmv": {
+      "const": 1,
+      "description": "contract major version"
+    },
+    "kind": {
+      "enum": [
+        "project",
+        "wave",
+        "task"
+      ]
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "+1 per write (Store CAS)"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{4,32}$",
+      "description": "task or project id, immutable (TaskStore makes 16 base36 chars)"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "updatedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "If-Match token of the API record"
+    }
+  },
+  "required": [
+    "tmv",
+    "kind",
+    "rev",
+    "id",
+    "title",
+    "createdAt",
+    "updatedAt"
+  ]
+}

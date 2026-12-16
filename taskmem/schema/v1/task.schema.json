@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/task",
+  "title": "Task (branch, leaf or milestone; dotpm type kept as a field)",
+  "allOf": [
+    {
+      "$ref": "taskcommon"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "task"
+    },
+    "pm-task": {
+      "const": true
+    },
+    "projectId": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "wave",
+          "project"
+        ],
+        "direction": "up",
+        "cardinality": "1"
+      }
+    },
+    "parentId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "task"
+        ],
+        "direction": "up",
+        "cardinality": "0..1"
+      }
+    },
+    "type": {
+      "enum": [
+        "task",
+        "subtask",
+        "milestone"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "priority": {
+      "type": "string",
+      "minLength": 1
+    },
+    "start": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$|^$"
+    },
+    "due": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$|^$"
+    },
+    "completed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$|^$"
+    },
+    "progress": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "assignees": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "subtaskIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$"
+      },
+      "x-link": {
+        "target_kinds": [
+          "task"
+        ],
+        "direction": "down",
+        "cardinality": "0..n"
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$"
+      },
+      "x-link": {
+        "target_kinds": [
+          "task"
+        ],
+        "direction": "side",
+        "cardinality": "0..n"
+      }
+    },
+    "timeEstimate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "tm-claim": {
+      "type": "object",
+      "description": "TASK LOCK: {gen, node, at}: the claim generation (raised by each new claim) and the claiming node",
+      "properties": {
+        "gen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "node": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": "string"
+        }
+      }
+    },
+    "tm-reserve": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "TASK LOCK: {ticket (sha256 of the one-time ticket), until, by} while a handoff reserves the task",
+      "properties": {
+        "ticket": {
+          "type": "string"
+        },
+        "until": {
+          "type": "string"
+        },
+        "by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "pm-task",
+    "projectId",
+    "type",
+    "status",
+    "priority",
+    "progress",
+    "tags",
+    "subtaskIds",
+    "dependencies"
+  ]
+}

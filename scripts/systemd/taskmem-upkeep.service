@@ -1,0 +1,8 @@
+[Unit]
+Description=TaskMem nightly upkeep (doctor --fix, then due memory, wave and topology jobs via headless Claude)
+After=taskmem-backup.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/ai/taskmem/scripts/nightly-upkeep.sh
+Nice=10

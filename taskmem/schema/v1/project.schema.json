@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/project",
+  "title": "Project (task core, or a plain sub-project)",
+  "allOf": [
+    {
+      "$ref": "taskcommon"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "project"
+    },
+    "pm-project": {
+      "const": true
+    },
+    "color": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "taskIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$"
+      },
+      "x-link": {
+        "target_kinds": [
+          "task"
+        ],
+        "direction": "down",
+        "cardinality": "0..n"
+      }
+    },
+    "parent": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "project",
+          "wave"
+        ],
+        "direction": "up",
+        "cardinality": "0..1"
+      }
+    },
+    "archived": {
+      "type": "boolean"
+    },
+    "customFields": {
+      "type": "array"
+    },
+    "teamMembers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "savedViews": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "pm-project",
+    "taskIds"
+  ]
+}

@@ -1,0 +1,6 @@
+{"results": [
+  {"id": "m-001", "memory": "Prefers dark mode in every editor. Also likes large fonts.", "categories": ["preferences"], "created_at": "2025-01-02T10:00:00Z"},
+  {"id": "m-002", "memory": "The demo API runs on port 8090 behind the staging proxy.", "categories": ["infrastructure"], "created_at": "2025-01-03T10:00:00Z", "updated_at": "2025-02-01T09:00:00Z"},
+  {"id": "m-003", "memory": "Deploys need a green CI run and one reviewer; the release manager signs off on Fridays only, which keeps weekend pages rare.", "categories": ["infrastructure", "process"]},
+  {"id": 4, "memory": "Uses short bullet summaries in reports.", "categories": []}
+]}

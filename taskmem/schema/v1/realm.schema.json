@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/realm",
+  "title": "TaskMem v1 realm",
+  "allOf": [
+    {
+      "$ref": "common"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "realm"
+    },
+    "state": {
+      "enum": [
+        "active"
+      ]
+    },
+    "up": {
+      "type": "null"
+    },
+    "memory_core": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "core"
+        ],
+        "direction": "down",
+        "cardinality": "1"
+      }
+    },
+    "task_cores": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$"
+      },
+      "minItems": 0,
+      "x-link": {
+        "target_kinds": [
+          "dotpm-project"
+        ],
+        "direction": "down",
+        "cardinality": "0..n"
+      }
+    }
+  },
+  "required": [
+    "memory_core"
+  ],
+  "unevaluatedProperties": false
+}

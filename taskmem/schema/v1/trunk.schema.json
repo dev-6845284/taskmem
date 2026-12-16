@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/trunk",
+  "title": "TaskMem v1 trunk",
+  "allOf": [
+    {
+      "$ref": "common"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "trunk"
+    },
+    "state": {
+      "enum": [
+        "active",
+        "archived"
+      ]
+    },
+    "up": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "core",
+          "trunk"
+        ],
+        "direction": "up",
+        "cardinality": "1"
+      }
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "task_cores": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$"
+      },
+      "minItems": 0,
+      "x-link": {
+        "target_kinds": [
+          "dotpm-project"
+        ],
+        "direction": "down",
+        "cardinality": "0..n"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^tm/c/[a-z0-9][a-z0-9-]{0,31}$"
+      },
+      "maxItems": 1
+    },
+    "keywords_lt": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "B21 Lithuanian routing words (keywords holds the English ones)"
+    }
+  },
+  "required": [
+    "purpose"
+  ],
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up TaskMem memory daily (before the 03:30 nightly upkeep)
+
+[Timer]
+OnCalendar=*-*-* 03:00
+RandomizedDelaySec=5m
+# Unlike upkeep, a backup missed while the machine was off runs at the next boot.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

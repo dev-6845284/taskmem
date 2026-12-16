@@ -1,0 +1,8 @@
+[Unit]
+Description=TaskMem memory backup (verified snapshot of TaskMem/ + Projects/, re-verify all, rotate)
+
+[Service]
+Type=oneshot
+Environment="TASKMEM_VAULT=%h/Documents/Obsidian Vault"
+ExecStart=%h/ai/taskmem/.venv/bin/tm backup run
+Nice=10

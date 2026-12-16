@@ -1,0 +1,28 @@
+# Dependabot version updates for TaskMem.
+# Docs: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Security updates (Dependabot alerts on uv.lock) are switched on in the repository settings and
+# need no entry here. uv.lock is the lockfile CI installs from (`uv sync --locked`); a Dependabot
+# PR updates pyproject.toml and uv.lock together. After merging one, refresh docs/dependencies.md
+# with `python scripts/deps_table.py` (CI never commits it).
+
+version: 2
+updates:
+  # Python packages from pyproject.toml / uv.lock (runtime deps and the dev extra).
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        dependency-type: "development"
+
+  # Actions used by .github/workflows (pinned by SHA; Dependabot updates the SHA and the tag comment).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]

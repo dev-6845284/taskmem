@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taskmem.local/schema/v1/summary",
+  "title": "TaskMem v1 summary",
+  "allOf": [
+    {
+      "$ref": "common"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "summary"
+    },
+    "state": {
+      "enum": [
+        "active",
+        "archived"
+      ]
+    },
+    "up": {
+      "type": "string",
+      "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$",
+      "x-link": {
+        "target_kinds": [
+          "branch",
+          "trunk",
+          "summary"
+        ],
+        "direction": "up",
+        "cardinality": "1"
+      }
+    },
+    "covers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\[\\[[^#|\\]]+(\\|[^\\]]+)?\\]\\]$"
+      },
+      "minItems": 1,
+      "x-link": {
+        "target_kinds": [
+          "fact",
+          "summary"
+        ],
+        "direction": "down",
+        "cardinality": "1..25"
+      },
+      "maxItems": 25
+    },
+    "period": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}\\.\\.\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source_hash": {
+      "type": "string",
+      "pattern": "^sha1:[0-9a-f]{40}$"
+    },
+    "origin": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(branch|trunk)-[a-z0-9]+(?:-[a-z0-9]+)*-[a-z2-7]{6}$",
+      "description": "archived only: basename of the branch/trunk the note hung from before it was summarised (plain text, not a link, so the archived note draws no edge to it); memory_restore returns it there"
+    }
+  },
+  "required": [
+    "covers",
+    "period",
+    "source_hash"
+  ],
+  "unevaluatedProperties": false
+}
