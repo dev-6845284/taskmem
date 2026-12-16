@@ -10,11 +10,17 @@ folder. TaskMem is the core of **TRAM Kit** (Tasks, Recall And Memory):
 
 | Part | What it does | Where |
 | --- | --- | --- |
-| **MCP server** (`taskmem-mcp`) | Tools for projects, waves and tasks (`project_*`, `wave_*`, `task_*`), session nodes (`session_*`) and memory (`memory_*`, `branch_*`) | this repository |
+| **MCP server** (`taskmem-mcp`, self-hosted) | Tools for projects, waves and tasks (`project_*`, `wave_*`, `task_*`), session nodes (`session_*`) and memory (`memory_*`, `branch_*`) | this repository |
 | **CLI** (`tm`) | The same operations from a shell, plus validation, repairs, backups and read-only exports | this repository |
 | **Hooks** | Claude Code / Codex / Antigravity hooks that open, heartbeat and close a session node per agent session | this repository (`tm hook`) |
 | **Agent skill** | Instructions that teach an agent to use the tools well | [`skill/taskmem/SKILL.md`](skill/taskmem/SKILL.md) |
 | **Orca plugin** | Tree, note view and live graph of the vault | the separate TRAM Kit repository |
+
+**Everything is self-hosted.** The MCP server is not a hosted service: `taskmem-mcp` is a local
+program that your AI client (Claude Code, Codex, Antigravity) starts on your own computer and talks
+to over stdio. There is no TaskMem account, cloud, API key or telemetry, and the vault stays in a
+folder you choose. Your AI client does send the tool results it reads (task titles, memory facts)
+to its model provider as part of the conversation, the same as any file it reads.
 
 The vault is an ordinary folder: tasks live under `Projects/<core>/<wave>/_tasks/`, everything else
 (realms, memory trunks, branches, facts, summaries, sessions) under `TaskMem/<realm>/`. Every write
@@ -160,7 +166,8 @@ Optional Linux timers for nightly backup and upkeep are in [`scripts/systemd/`](
 ## Privacy
 
 TaskMem has no network code apart from the optional SSH routing you set up yourself (`tm-route`);
-it never sends vault content anywhere. Your vault holds your task titles, memory facts and session
+it never sends vault content anywhere. The MCP server runs on your computer (see above); what your AI client
+reads through it goes to that client's model provider like the rest of the conversation. Your vault holds your task titles, memory facts and session
 metadata (host name, working directory, transcript path): keep it out of public repositories, and
 use synthetic data for bug reports, tests and screenshots.
 
