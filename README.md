@@ -23,12 +23,11 @@ checks the whole vault against the contract in `taskmem/schema/`.
 
 ## Screenshots
 
-To add before the repository goes public. Every screenshot must be made from a **synthetic** vault
-(for example the fixture TRAM Kit's `tools/make-fixture.mjs` writes), never from a real one:
+The TRAM Kit panel in Orca showing a TaskMem vault: agents pulse on the tasks they work on, a vault
+change moves an agent to another task, and clicking a node opens its note. Made from TRAM Kit's
+synthetic demo vault; more in the [TRAM Kit README](https://github.com/dev-6845284/tram-kit#readme).
 
-- [ ] `tm memory tree` and `tm task brief` output in a terminal
-- [ ] an agent session in Claude Code calling `session_attach`, `memory_recall` and `task_done`
-- [ ] the TRAM Kit panel (tree, note and graph) on the synthetic vault
+![The TRAM panel in Orca's dark theme: two agents pulse on the tasks they work on; a vault change moves one agent to another task and a new task fades in; clicking the agent opens its note.](https://github.com/dev-6845284/tram-kit/raw/readme-media/docs/media/hero.gif)
 
 ## Install
 
