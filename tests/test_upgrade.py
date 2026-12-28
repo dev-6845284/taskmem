@@ -67,7 +67,7 @@ def test_dry_run_of_a_v0_vault_plans_m001_and_writes_nothing(v0, capsys):
     p = _out(capsys)
     assert (p["recorded"], p["inferred"], p["current"], p["target"]) == (None, 0, 0, 1)
     assert [s["id"] for s in p["steps"]] == ["m001-dotpm-envelope"] and p["steps"][0]["changes"] == 15
-    assert p["record_action"] == "update" and p["clean"] and p["tool"]["contract"] == "taskmem.contract/1.4"
+    assert p["record_action"] == "update" and p["clean"] and p["tool"]["contract"] == "taskmem.contract/1.5"
     assert _digest(v0) == before
 
 

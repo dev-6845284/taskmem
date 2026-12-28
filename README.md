@@ -104,6 +104,7 @@ Linux timers for nightly backup and upkeep: [`scripts/systemd/`](scripts/systemd
 ## Docs
 
 - [Codex details](docs/codex.md)
+- [Several vaults and private vaults](docs/vaults.md)
 - [Windows and a second machine](docs/windows.md), [Windows vault in Linux TRAM Kit](docs/wsl-vault.md)
 - [Updating TaskMem and the vault](docs/upgrade.md)
 - [Importing memory](docs/import.md)

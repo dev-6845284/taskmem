@@ -3,7 +3,7 @@
 `dump()` is the current contract (every MCP tool's argument schema and every `tm` subcommand path);
 `tests/data/contract_<version>.json` keeps one per version, and `breaks(old, new)` lists what makes `new`
 not a minor (additive) successor of `old`: a removed tool or CLI path, a changed or removed argument, or a new
-required argument. Regenerate the current file with `python -m taskmem.contract > tests/data/contract_1.4.json`.
+required argument. Regenerate the current file with `python -m taskmem.contract > tests/data/contract_1.5.json`.
 Older files stay as they were released; tests check that the current contract is an additive successor of each.
 """
 from __future__ import annotations

@@ -9,6 +9,10 @@ EXIT_CODES = {
     "E_CONTRACT_VERSION": 7,
     "E_INTERNAL": 8,   # an unexpected exception (a bug); the message names its type
     "E_BACKUP": 9,     # a backup archive failed verification (corrupt, incomplete or not restorable)
+    # the vault registry (docs/vaults.md)
+    "E_VAULT_DENIED": 2,     # a private vault this folder / Orca repo is not allowed to use
+    "E_VAULT_UNKNOWN": 3,    # a vault name that is not in the registry
+    "E_VAULT_REGISTRY": 2,   # ~/.taskmem/vaults.json cannot be read or is not valid
 }
 
 
