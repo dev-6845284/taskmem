@@ -115,7 +115,9 @@ CLI_ADDED = {"migrate dotpm", "export", "export graph",   # additions since a2ac
              "upgrade",                                 # VAULT MIGRATION B1
              "memory health",                           # MEMORY HEALTH
              "task reserve", "task release",            # TASK LOCK
-             "hooks", "hooks install", "hooks remove", "hooks status"}   # LEASE HOOK
+             "hooks", "hooks install", "hooks remove", "hooks status",   # LEASE HOOK
+             "vault", "vault add", "vault allow", "vault bind", "vault default", "vault deny",   # VAULT REGISTRY
+             "vault import-route", "vault list", "vault resolve", "vault rm"}
 TOOLS_ADDED = {"task_reserve", "task_release"}          # TASK LOCK (contract 1.3)
 ARGS_ADDED: dict[str, set[str]] = {   # tool -> optional params added since a2ac898 (frozen schema + only these)
     "task_update": {"title", "depends_on", "node"},  # TASK EDIT; node: TASK LOCK

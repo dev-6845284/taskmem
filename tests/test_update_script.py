@@ -47,7 +47,7 @@ def test_update_script_is_a_dry_run(tmp_path):
     before = _digest(vault)
     res = _run(tmp_path, vault)
     assert res.returncode == 1, res.stderr
-    assert '"contract": "taskmem.contract/1.4"' in res.stdout and "record: create" in res.stdout
+    assert '"contract": "taskmem.contract/1.5"' in res.stdout and "record: create" in res.stdout
     assert "Nothing was changed" in res.stdout and _digest(vault) == before
     assert not (tmp_path / "b").exists()
     vaultmeta.write_record(Store(vault), 1, [{"id": "stamp", "from": 1, "to": 1}])

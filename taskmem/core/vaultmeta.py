@@ -13,9 +13,10 @@ from . import CONTRACT_MAJOR, notes
 from .errors import TmError
 
 VAULT_VERSION = 1          # the vault shape this tool writes (design §3)
-CONTRACT = "taskmem.contract/1.4"   # MCP tools + CLI (design §4.1); 1.0 = the frozen a2ac898 set, 1.2 `memory health`,
+CONTRACT = "taskmem.contract/1.5"   # MCP tools + CLI (design §4.1); 1.0 = the frozen a2ac898 set, 1.2 `memory health`,
 #                                     1.3 task claims (TASK LOCK: task_reserve/task_release, attach force/ticket, node=)
 #                                     1.4 `tm hooks install|remove|status` (LEASE HOOK, CLI only)
+#                                     1.5 `tm vault …` (VAULT REGISTRY, CLI only)
 RECORD = Path("TaskMem/_meta/vault.md")
 RECORD_BODY = ("Vault version record, written by `tm upgrade`. Do not edit by hand: "
                "`tm upgrade` (dry run) shows the version and pending steps.\n")

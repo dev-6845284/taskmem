@@ -15,7 +15,8 @@ from ..core.errors import TmError
 from .common import Ctx
 
 GROUP_NAMES = ("cmd_admin", "cmd_session", "cmd_memory", "cmd_task", "cmd_migrate", "cmd_upkeep", "cmd_backup",
-               "cmd_cluster", "cmd_export", "cmd_import", "cmd_upgrade", "cmd_hooks")
+               "cmd_cluster", "cmd_export", "cmd_import", "cmd_upgrade", "cmd_hooks",
+               "cmd_vault")
 
 
 def groups() -> list:
