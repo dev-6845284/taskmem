@@ -42,11 +42,14 @@ The context is the working folder and, in Orca terminals, the repository id from
 
 First match wins:
 
-1. `--vault <name or path>`, else `TASKMEM_VAULT`;
+1. `--vault <name or path>`;
 2. `TASKMEM_VAULT_NAME` (a registry name);
 3. the vault pinned for the session (hooks, later release);
 4. the longest `bind` folder that holds the working folder;
-5. `default`.
+5. `TASKMEM_VAULT` (a name or path), as a fallback;
+6. `default`.
+
+A bind beats `TASKMEM_VAULT`, so an MCP server set up with a fixed `TASKMEM_VAULT` still follows your binds. Without a registry, `TASKMEM_VAULT` is used as is.
 
 A private vault is allowed only when an allow entry matches:
 
@@ -69,7 +72,7 @@ A path that is not in the registry is allowed, unless the registry has `"strict"
 }
 ```
 
-- `rule`: `explicit`, `env`, `env-name`, `pin`, `bind`, `default` or `none`.
+- `rule`: `explicit` (`--vault`), `env-name`, `pin`, `bind`, `env` (`TASKMEM_VAULT`), `default` or `none`.
 - `remote`: `{host, tm, mcp}` for an SSH vault.
 - It exits 0 whenever it answers; read `allowed`.
 

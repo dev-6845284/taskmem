@@ -4,17 +4,19 @@ Context = folder (the `cwd` argument, else the process folder; a git worktree al
 repository, found with `git rev-parse --git-common-dir`) and Orca repo id (the part of ORCA_WORKSPACE_ID
 before `::`). Order, first match wins:
 
-1. explicit: `--vault <name|path>`, else TASKMEM_VAULT (then DOTPM_VAULT): a registry name, a registered
-   vault's path, or any other path (an unregistered path, as before the registry);
+1. explicit: `--vault <name|path>`: a registry name, a registered vault's path, or any other path;
 2. TASKMEM_VAULT_NAME: a registry name;
 3. the session's pinned vault name (`pinned`, given by the caller);
-4. `bind`: the longest folder prefix holding the folder;
-5. the registry's `default`.
+4. `bind`: the longest folder prefix holding the folder (a bind beats TASKMEM_VAULT, so an MCP entry with a
+   fixed TASKMEM_VAULT still follows the registry);
+5. TASKMEM_VAULT (then DOTPM_VAULT), read like `--vault`, as a fallback;
+6. the registry's `default`.
 
 Allowed = the vault is not private, or an `allow` entry matches (a folder holding the context folder, a
 `bot:` folder, or `orca-repo:<id>`). A folder entry never matches when the folder is `/` or the home folder.
 An unregistered path is allowed unless the registry says `"strict": true`. No registry file = no change: only
-step 1 applies, and the answer is the same vault `--vault` / TASKMEM_VAULT gave before.
+`--vault`, then TASKMEM_VAULT / DOTPM_VAULT apply, and the answer is the vault they gave before (the same holds
+for a broken registry when one of them is set).
 """
 from __future__ import annotations
 
@@ -131,12 +133,18 @@ def _named(reg: dict | None, name: str, rule: str, source: str) -> Resolution:
     return _vault_result(reg, name, rule, source)
 
 
-def _pick(reg, ctx: Context, explicit, pinned, env) -> Resolution:
-    if explicit:
-        return _by_value(reg, str(explicit), "explicit", "--vault")
+def _env_path(reg, env) -> Resolution | None:
     for var in ("TASKMEM_VAULT", "DOTPM_VAULT"):
         if env.get(var):
             return _by_value(reg, env[var], "env", var)
+    return None
+
+
+def _pick(reg, ctx: Context, explicit, pinned, env) -> Resolution:
+    if explicit:
+        return _by_value(reg, str(explicit), "explicit", "--vault")
+    if reg is None and (found := _env_path(None, env)):   # no registry: TASKMEM_VAULT as before
+        return found
     if env.get("TASKMEM_VAULT_NAME"):
         return _named(reg, env["TASKMEM_VAULT_NAME"], "env-name", "TASKMEM_VAULT_NAME")
     if pinned:
@@ -147,6 +155,8 @@ def _pick(reg, ctx: Context, explicit, pinned, env) -> Resolution:
     bound = vr.longest_prefix(ctx.folders(), reg["bind"])
     if bound is not None:
         return _vault_result(reg, reg["bind"][bound], "bind", bound)
+    if found := _env_path(reg, env):
+        return found
     if reg.get("default"):
         return _vault_result(reg, reg["default"], "default", "default")
     return Resolution(None, None, reason="no vault: no bind matches this folder and the registry has no default")

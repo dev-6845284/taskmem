@@ -93,19 +93,31 @@ def test_save_refuses_invalid_and_inside_an_mcp_environment(tmp_path, monkeypatc
 
 
 # ---- resolution order -----------------------------------------------------------------------
-def test_order_explicit_env_name_pin_bind_default(world):
+def test_order_explicit_name_pin_bind_env_default(world):
     world["reg"]["bind"][str(world["proj"])] = "client"
     cwd = world["proj"] / "sub"
     cwd.mkdir()
     env = {"TASKMEM_VAULT": str(world["main"]), "TASKMEM_VAULT_NAME": "main"}
     assert (r := res(world, explicit="client", cwd=cwd, env=env)).rule == "explicit" and r.name == "client"
-    assert (r := res(world, cwd=cwd, env=env, pinned="client")).rule == "env" and r.name == "main"
-    assert (r := res(world, cwd=cwd, env={"TASKMEM_VAULT_NAME": "main"}, pinned="client")).rule == "env-name"
-    assert (r := res(world, cwd=cwd, pinned="main")).rule == "pin" and r.name == "main"
-    r = res(world, cwd=cwd)
+    assert (r := res(world, cwd=cwd, env=env, pinned="client")).rule == "env-name" and r.name == "main"
+    assert (r := res(world, cwd=cwd, env={"TASKMEM_VAULT": str(world["main"])}, pinned="main")).rule == "pin"
+    r = res(world, cwd=cwd, env={"TASKMEM_VAULT": str(world["main"])})
     assert (r.rule, r.name, r.source, r.allowed) == ("bind", "client", str(world["proj"]), True)
+    r = res(world, cwd=world["other"], env={"TASKMEM_VAULT": str(world["client"])})
+    assert (r.rule, r.name, r.source, r.allowed) == ("env", "client", "TASKMEM_VAULT", False)   # still checked
     r = res(world, cwd=world["other"])
     assert (r.rule, r.name, r.path) == ("default", "main", str(world["main"]))
+
+
+def test_bind_beats_taskmem_vault_only_with_a_registry(world, tmp_path):
+    """Owner decision: a bind wins over TASKMEM_VAULT (an MCP entry with a fixed TASKMEM_VAULT follows the
+    registry); with no registry TASKMEM_VAULT is used as is."""
+    world["reg"]["bind"][str(world["proj"])] = "client"
+    env = {"TASKMEM_VAULT": str(world["main"])}
+    r = res(world, cwd=world["proj"], env=env)
+    assert (r.name, r.rule, r.allowed) == ("client", "bind", True)
+    r = rs.resolve(cwd=world["proj"], env=env, registry_file=tmp_path / "absent.json")
+    assert (r.name, r.path, r.rule, r.allowed) == (None, str(world["main"]), "env", True)
 
 
 def test_longest_bind_prefix_wins_and_matches_whole_parts(world, tmp_path):
