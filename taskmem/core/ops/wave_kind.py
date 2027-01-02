@@ -10,7 +10,7 @@ from collections import Counter
 
 from ..errors import TmError
 from ..store import Store
-from .chain import api_core, api_waves
+from .chain import NUMBER_RE, api_core, api_waves
 from .task_records import basename
 from .upkeep import realm_cores
 from .wave import _core_waves
@@ -35,7 +35,7 @@ def wave_kind(client, wave_id: str, work_kind: str | None) -> dict:
     before = kind_counts(others)
     if kind:
         kind = match_kind(kind, before)
-    if (wave.get("work_kind") or None) != kind:
+    if kind is None or wave.get("work_kind") != kind:    # a clear always writes: a record hides an emptied key
         client.update_project(wave_id, {"work_kind": kind})
     return {"wave": wave["title"], "wave_id": wave_id, "work_kind": kind, "kinds": kind_counts([*others, kind]),
             "warnings": kind_warnings(kind, before, len(waves))}
@@ -56,11 +56,12 @@ def _clean_wanted(wanted: dict) -> dict[str, str | None]:
 
 
 def _resolve(waves: list[dict], wanted: dict[str, str | None]) -> tuple[dict[str, str | None], list[str]]:
-    """({wave id: kind}, keys naming no wave). A key is a wave id or the title's first word; a first word
-    that two waves share names neither."""
+    """({wave id: kind}, keys naming no wave). A key is a wave id, the title's first word or its wave number
+    (`W01` of `W01. foo`); a code that two waves share names neither."""
     codes: dict[str, list[str]] = {}
     for w in waves:
-        codes.setdefault(w["title"].split()[0], []).append(w["id"])
+        for code in {w["title"].split()[0], NUMBER_RE.match(w["title"]).group()}:
+            codes.setdefault(code, []).append(w["id"])
     ids = {w["id"] for w in waves}
     found, unknown = {}, []
     for key, kind in wanted.items():
@@ -126,12 +127,13 @@ def set_kinds(client, core: str, wanted: dict[str, str], commit: bool = False) -
 
 
 def unsorted_waves(store: Store, client, realm: str | None = None) -> list[dict]:
-    """Waves without a kind in the realm-listed cores that are grouped (more than LIMIT waves)."""
+    """Waves without a kind in the realm-listed cores that are grouped (more than LIMIT waves) and not
+    archived themselves."""
     pairs = realm_cores(store, realm)
     if not pairs:
         return []
     projects = client.list_projects(include_archived=True) or []
-    tops = {basename(p): p for p in projects if not p.get("parentId")}
+    tops = {basename(p): p for p in projects if not p.get("parentId") and not p.get("archived")}
     out = []
     for r, core in pairs:
         waves = [w for _, _, w in api_waves(projects, tops[core]["id"])] if core in tops else []
