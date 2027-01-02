@@ -83,7 +83,13 @@ To add a fact:
   2. **The wave is crowded**: 8 branch tasks, or 24 tasks counting subtasks (`crowded` in `wave_list`). The graph draws a beam from every task, subtasks included, so a wave of 9 split branch tasks is already a dense star.
   3. **The wave's goal is done**: all its branch tasks are finished, so only follow-ups remain.
 
-  Reuse a wave only for the same goal: the next version or a fix of a codename already there (`TRAM V6` in the TRAM wave). Label the new wave with the kind of work (`TRAM themes`, `Usage log fixes`), not `<label> 2`. `wave_open` gives it the next number and chains it, so never link waves by hand. task_create says so too: `W_WAVE_FULL`, `W_WAVE_FIT` (a new codename family) and `W_WAVE_DONE` come with `suggest`, the `wave_open` call to make. Move a misplaced task with `task_move(task_id, project_id=<new wave>)`.
+  Reuse a wave only for the same goal: the next version or a fix of a codename already there (`TRAM V6` in the TRAM wave). Label the new wave after its goal (`TRAM themes`, `Usage log fixes`), not `<label> 2`, and pass its `work_kind` (below). `wave_open` gives it the next number and chains it, so never link waves by hand. task_create says so too: `W_WAVE_FULL`, `W_WAVE_FIT` (a new codename family) and `W_WAVE_DONE` come with `suggest`, the `wave_open` call to make. Move a misplaced task with `task_move(task_id, project_id=<new wave>)`.
+- **Kinds of work.** A kind is a short name for the sort of work a wave holds (`Looks`, `Crime cases`). Pass it as `work_kind` to `wave_open`. Reuse a kind in use when it fits: `wave_list` shows them (`kinds` for the core, `work_kind` per wave), and other capitals or extra spaces still join the same kind.
+  - A kind is 1–40 characters, does not end in a number and is not `Not sorted yet` (E_SCHEMA).
+  - `wave_kind(wave_id, work_kind)` sets or changes it later; `""` clears it. Archived waves can have one too. `wave_open` on an open wave that already exists fills a missing kind but never changes one.
+  - A core with more than 12 waves (archived ones included) is shown in groups by kind, at most 12 waves each. A larger kind splits into `Cases 1`, `Cases 2`; waves without a kind are under `Not sorted yet`. `wave_list` gives each wave its `group`.
+  - A `W_WORK_KIND` warning means the wave has no kind, or the core has more than 12 kinds: set one, or reuse one.
+  - To set many at once, put `{wave id or code: kind}` in a JSON file and run `tm wave kind --core <core> --from FILE`. It only previews; add `--commit` to write.
 - **Create tasks** with `task_create(title, scope, deliverable, acceptance, …)`:
   - a branch task: `wave_id=…`;
   - a leaf task: `parent_task_id=…, kind="leaf"`. A leaf must be size M or smaller and carry an estimate.
@@ -136,6 +142,7 @@ The nightly run covers **every realm** in one pass: do each job for the realm it
    - `wave_rebalance`: a wave of any realm holds more than 12 branch tasks (deterministic; the nightly script runs `tm wave rebalance --all --commit` itself);
    - `usage_plan`: the usage log has ≥ 3 open major bugs or ≥ 12 open notes;
    - `wave_archive`: a closed wave is due;
+   - `wave_kind`: a core with more than 12 waves has waves without a kind of work;
    - `memory_summarize`: a branch or trunk is due, including branches with ≥ 3 facts idle ≥ 30 days;
    - `topology`: weekly, when there are findings.
 2. Do the first job by following its `steps`, then `upkeep_done(job, realm, note=…)`. Record it as done even when you finished only part of the job, and say so in `note`. The job is then not offered again until its cadence passes.
@@ -157,7 +164,8 @@ The same operations are available from a terminal through `tm` (the vault comes 
 | `task_reserve` / `task_release` | `tm task reserve <id> [--ttl 10m] [--by who]`, `tm task release <id> [--node N] [--reason R]` |
 | `task_done` / `task_update` | `tm task done <id> --summary -`, `tm task update <id> --progress N --findings - [--title T] [--depends-on id1,id2]` |
 | `task_scope` / `task_create` / `task_split` / `task_brief` / `task_recall` | `tm task scope …`, `tm task create …`, `tm task split …`, `tm task brief <id>`, `tm task recall <realm> <q>` |
-| `wave_list` / `wave_open` / `wave_archive` / `wave_rebalance` | `tm wave list [--core C] [--realm R]`, `tm wave open <core_id> --label L`, `tm wave archive <wave_id> [--commit --bullets -]`, `tm wave rebalance <wave_id>\|--all [--commit]` |
+| `wave_list` / `wave_open` / `wave_archive` / `wave_rebalance` | `tm wave list [--core C] [--realm R]`, `tm wave open <core_id> --label L [--kind K]`, `tm wave archive <wave_id> [--commit --bullets -]`, `tm wave rebalance <wave_id>\|--all [--commit]` |
+| `wave_kind` | `tm wave kind <wave_id> <kind>`, `tm wave kind --core C --from FILE [--commit]` |
 | `memory_add` / `memory_recall` / `memory_get` / `memory_tree` | `tm memory add --realm R --title T --type T --body B [--branch B]`, `tm memory recall --realm R <q>`, `tm memory get <id> [--no-touch]`, `tm memory tree --realm R` |
 | `branch_create` | `tm branch create --up <trunk> --title T --purpose P [--keywords a,b] [--trunk]` |
 | `memory_summarize` / `memory_restore` | `tm memory summarize <target> [--commit]`, `tm memory restore <id>` |

@@ -72,6 +72,7 @@ WRITES = {
     "wave_open": {"core_project_id": CORE, "label": "Next", "realm": "r1"},
     "wave_rebalance": {"wave_id": W4, "mode": "commit"},
     "wave_archive": {"wave_id": W1, "mode": "commit", "bullets_md": BULLETS, "force": True},
+    "wave_kind": {"wave_id": W4, "work_kind": "Looks"},
 }
 READS = {
     "memory_get": {"id": FACT}, "memory_recall": {"realm": "r1", "query": "dev"}, "memory_tree": {"realm": "r1"},
@@ -135,8 +136,8 @@ def _call(name: str, args: dict):
 
 
 def test_contract_file_matches_the_code():
-    assert contract.dump() == json.loads((DATA / "contract_1.4.json").read_text(encoding="utf-8"))
-    assert vaultmeta.CONTRACT == "taskmem.contract/1.4"
+    assert contract.dump() == json.loads((DATA / "contract_1.5.json").read_text(encoding="utf-8"))
+    assert vaultmeta.CONTRACT == "taskmem.contract/1.5"
 
 
 def test_contract_1_2_is_an_additive_successor_of_1_1():
@@ -167,10 +168,23 @@ def test_contract_1_3_is_an_additive_successor_of_1_2():
 def test_contract_1_4_is_an_additive_successor_of_1_3():
     """1.4 (LEASE HOOK) added only the `tm hooks` CLI group; every MCP tool and argument is unchanged."""
     old = json.loads((DATA / "contract_1.3.json").read_text(encoding="utf-8"))
-    cur = contract.dump()
+    cur = json.loads((DATA / "contract_1.4.json").read_text(encoding="utf-8"))
     assert contract.breaks(old, cur) == []
     assert set(cur["cli"]) - set(old["cli"]) == {"hooks", "hooks install", "hooks remove", "hooks status"}
     assert cur["tools"] == old["tools"]
+
+
+def test_contract_1_5_is_an_additive_successor_of_1_4():
+    """1.5 (WAVE GROUPS) added wave_kind, `tm wave kind` and an optional work_kind on wave_open; every 1.4 tool,
+    argument and CLI path is unchanged and nothing new is required."""
+    old = json.loads((DATA / "contract_1.4.json").read_text(encoding="utf-8"))
+    cur = contract.dump()
+    assert contract.breaks(old, cur) == []
+    assert set(cur["cli"]) - set(old["cli"]) == {"wave kind"}
+    assert set(cur["tools"]) - set(old["tools"]) == {"wave_kind"}
+    added = {n: set(cur["tools"][n]["properties"]) - set(s["properties"]) for n, s in old["tools"].items()
+             if cur["tools"][n] != s}
+    assert added == {"wave_open": {"work_kind"}}
 
 
 def test_contract_is_an_additive_successor_of_a2ac898():
@@ -207,13 +221,13 @@ def test_validate_and_export_report_versions(ahead, capsys):
     ahead, _ = ahead
     res = validate(ahead)
     assert ("E_CONTRACT_VERSION", "TaskMem/_meta/vault.md") in {(e["code"], e["path"]) for e in res["errors"]}
-    assert res["versions"]["contract"] == "taskmem.contract/1.4" and res["versions"]["vault_recorded"] == 2
+    assert res["versions"]["contract"] == "taskmem.contract/1.5" and res["versions"]["vault_recorded"] == 2
     doc = export_graph(ahead)
-    assert doc["producer"]["vault_version"] == 2 and doc["producer"]["contract"] == "taskmem.contract/1.4"
+    assert doc["producer"]["vault_version"] == 2 and doc["producer"]["contract"] == "taskmem.contract/1.5"
     assert {"code": "W_VAULT_NEWER", "path": "TaskMem/_meta/vault.md"} in doc["warnings"]
     assert cli.main(["version"]) == 0
     v = json.loads(capsys.readouterr().out)
-    assert (v["tmv"], v["vault_version"], v["contract"], v["graph"]) == (1, 1, "taskmem.contract/1.4", "tram.graph/1.5")
+    assert (v["tmv"], v["vault_version"], v["contract"], v["graph"]) == (1, 1, "taskmem.contract/1.5", "tram.graph/1.5")
 
 
 def test_an_older_record_is_a_warning_and_writes_go_on(ahead):
@@ -231,6 +245,6 @@ def test_a_1_3_tool_writes_a_version_1_vault(ahead):
     vaultmeta.write_record(Store(ahead), 1, [{"id": "m001-dotpm-envelope", "from": 0, "to": 1}])
     res = validate(ahead)
     assert not {e["code"] for e in res["errors"]} & {"E_CONTRACT_VERSION"}
-    assert res["versions"]["vault_recorded"] == 1 and res["versions"]["contract"] == "taskmem.contract/1.4"
+    assert res["versions"]["vault_recorded"] == 1 and res["versions"]["contract"] == "taskmem.contract/1.5"
     out = _call("usage_note", WRITES["usage_note"])
     assert not (isinstance(out, dict) and "code" in out)

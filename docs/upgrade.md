@@ -11,7 +11,7 @@ An update can change the shape of the vault. `tm upgrade` brings the vault to th
 `tm version` prints them all, for example:
 
 ```json
-{"taskmem": "0.1.0", "tmv": 1, "contract": "taskmem.contract/1.4", "vault_version": 1, "graph": "tram.graph/1.4"}
+{"taskmem": "0.1.0", "tmv": 1, "contract": "taskmem.contract/1.5", "vault_version": 1, "graph": "tram.graph/1.5"}
 ```
 
 | Name | Meaning |
