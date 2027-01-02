@@ -2,13 +2,18 @@
 from __future__ import annotations
 
 import asyncio
+import json
 
 import pytest
 
 from taskmem import cli, mcp_server
 from taskmem.core.errors import TmError
+from taskmem.core.ops import realm as rl
 from taskmem.core.ops import rebalance as rb
+from taskmem.core.ops import schedule as sch
 from taskmem.core.ops import wave as wv
+from taskmem.core.ops import wave_kind as wk
+from taskmem.core.ops import wave_list as wl
 from taskmem.core.ops.validate import validate
 from taskmem.core.store import Store
 from taskmem.core.taskstore import TaskStore
@@ -145,3 +150,149 @@ def test_mcp_work_kind_reaches_the_stored_wave(vault, monkeypatch):
     args = {"core_project_id": core, "label": "a", "work_kind": "Looks"}
     asyncio.run(mcp_server.server.call_tool("wave_open", args))
     assert [p["work_kind"] for p in TaskStore(vault).list_projects() if p["title"].endswith("-W01 a")] == ["Looks"]
+
+
+def _waves(ts, core, kinds, code="KC"):
+    """One wave per entry of `kinds`, numbered from 1; returns their ids."""
+    return [ts.create_project({"title": f"{code}-W{n:02d} w", "parentId": core,
+                               **({"work_kind": k} if k else {})})["id"] for n, k in enumerate(kinds, 1)]
+
+
+def _kinds(ts, ids):
+    return [ts.get_project(i)["work_kind"] for i in ids]
+
+
+def test_wave_kind_sets_changes_and_clears(vault):
+    _, ts, core = _project(vault)
+    a, b = _waves(ts, core, ["Looks", None])
+    res = wk.wave_kind(ts, b, "looks")
+    assert res == {"wave": "KC-W02 w", "wave_id": b, "work_kind": "Looks", "kinds": {"Looks": 2}, "warnings": []}
+    assert wk.wave_kind(ts, b, "Sounds")["kinds"] == {"Looks": 1, "Sounds": 1}
+    assert _kinds(ts, [a, b]) == ["Looks", "Sounds"]
+    cleared = wk.wave_kind(ts, b, "")
+    assert cleared["work_kind"] is None and cleared["kinds"] == {"Looks": 1} and _kinds(ts, [b]) == [None]
+    assert cleared["warnings"][0].startswith("W_WORK_KIND")
+    assert wk.wave_kind(ts, a, "LOOKS")["work_kind"] == "LOOKS"      # the only wave of a kind can re-spell it
+    sub = ts.create_project({"title": "Plain sub", "parentId": core})["id"]
+    for not_a_wave in (core, sub):
+        with pytest.raises(TmError) as e:
+            wk.wave_kind(ts, not_a_wave, "Looks")
+        assert e.value.code == "E_STATE"
+    ts.archive_project(a)
+    assert wk.wave_kind(ts, a, "Sounds")["work_kind"] == "Sounds" and _kinds(ts, [a]) == ["Sounds"]
+
+
+def test_batch_previews_then_commits(vault):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, ["Looks"] + [None] * 12)
+    wanted = {"KC-W01": "Looks", ids[1]: "looks", "KC-W03": "Crime cases", "KC-W04": "crime  CASES"}
+    preview = wk.set_kinds(ts, "Kind core", wanted)
+    assert preview == {
+        "core": "Kind core", "committed": False, "unchanged": 1, "unknown": [],
+        "changes": [{"wave": "KC-W02 w", "from": None, "to": "Looks"},
+                    {"wave": "KC-W03 w", "from": None, "to": "Crime cases"},
+                    {"wave": "KC-W04 w", "from": None, "to": "Crime cases"}],
+        "unsorted": [f"KC-W{n:02d} w" for n in range(5, 14)],
+        "groups": {"Looks": 2, "Crime cases": 2, "Not sorted yet": 9}}
+    assert _kinds(ts, ids) == ["Looks"] + [None] * 12
+    done = wk.set_kinds(ts, core, wanted, commit=True)
+    assert done == {**preview, "committed": True}
+    assert _kinds(ts, ids[:4]) == ["Looks", "Looks", "Crime cases", "Crime cases"]
+    again = wk.set_kinds(ts, core, wanted, commit=True)
+    assert again["changes"] == [] and again["unchanged"] == 4
+
+
+def test_batch_with_an_unknown_wave_writes_nothing(vault):
+    _, ts, core = _project(vault)
+    [a] = _waves(ts, core, [None])
+    wanted = {"KC-W01": "Looks", "CO-W99": "Looks"}
+    preview = wk.set_kinds(ts, core, wanted)
+    assert preview["unknown"] == ["CO-W99"] and preview["groups"] == {}
+    with pytest.raises(TmError) as e:
+        wk.set_kinds(ts, core, wanted, commit=True)
+    assert e.value.code == "E_SCHEMA" and "CO-W99" in str(e.value) and _kinds(ts, [a]) == [None]
+
+
+@pytest.mark.parametrize("bad", [
+    lambda ids: {"KC-W01": "Looks", "KC-W02": "Cases 2"},
+    lambda ids: {"KC-W01": "Looks", "KC-W02": 3},
+    lambda ids: {"KC-W01": "Looks", ids[0]: "Sounds"},      # one wave twice, by code and by id
+    lambda ids: ["KC-W01"]])
+def test_batch_with_a_bad_item_writes_nothing(vault, bad):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, [None, None])
+    with pytest.raises(TmError) as e:
+        wk.set_kinds(ts, core, bad(ids), commit=True)
+    assert e.value.code == "E_SCHEMA" and _kinds(ts, ids) == [None, None]
+
+
+def test_batch_refuses_an_ambiguous_code_and_an_unknown_core(vault):
+    _, ts, core = _project(vault)
+    for label in ("a", "b"):
+        ts.create_project({"title": f"KC-W01 {label}", "parentId": core})
+    assert wk.set_kinds(ts, core, {"KC-W01": "Looks"})["unknown"] == ["KC-W01"]
+    with pytest.raises(TmError) as e:
+        wk.set_kinds(ts, "Nope", {})
+    assert e.value.code == "E_NOT_FOUND"
+
+
+@pytest.mark.parametrize("count", [12, 13])
+def test_wave_list_shows_kind_and_group(vault, count):
+    st, ts, core = _project(vault)
+    _waves(ts, core, ["Looks", "looks"] + [None] * (count - 2))
+    [res] = wl.wave_list(st, ts, core=core)
+    assert res["kinds"] == {"Looks": 2}
+    assert [w["work_kind"] for w in res["waves"]] == ["Looks", "looks"] + [None] * (count - 2)
+    want = ["Looks", "Looks"] + ["Not sorted yet"] * 11 if count == 13 else [None] * 12
+    assert [w["group"] for w in res["waves"]] == want
+
+
+def test_upkeep_offers_unsorted_waves(vault):
+    st, ts, core = _project(vault)
+    rl.link_core_to_realm(st, "r1", "Kind core")
+    ids = _waves(ts, core, ["Looks"] * 11 + [None, "Cases 2"])    # the last is unusable, so unsorted
+    ts.archive_project(ids[11])
+    small = ts.create_project({"title": "Small core"})["id"]
+    rl.link_core_to_realm(st, "r1", "Small core")
+    _waves(ts, small, [None] * 12, code="SC")
+    jobs = [j for j in sch.upkeep_next(st, ts)["jobs"] if j["job"] == "wave_kind"]
+    assert len(jobs) == 1 and jobs[0]["realm"] == "r1" and not jobs[0]["deterministic"]
+    assert jobs[0]["targets"] == [
+        {"wave": f"KC-W{n} w", "wave_id": ids[n - 1], "realm": "r1", "core": "Kind core", "kinds": ["Looks"]}
+        for n in (12, 13)]
+    assert "wave_kind(wave_id, work_kind)" in jobs[0]["steps"]
+    assert sch.JOBS.index("wave_kind") == sch.JOBS.index("wave_archive") + 1
+    assert wk.unsorted_waves(st, ts, "nobody") == []
+    sch.upkeep_done(st, "wave_kind", "r1")
+    assert "wave_kind" not in [j["job"] for j in sch.upkeep_next(st, ts)["jobs"]]
+
+
+def test_cli_wave_kind_one_and_many(vault, tmp_path, capsys):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, [None, None])
+    base = ["--vault", str(vault), "--json", "wave", "kind"]
+    assert cli.main([*base, ids[0], "Looks"]) == 0
+    assert _kinds(TaskStore(vault), ids) == ["Looks", None]
+    assert cli.main([*base, ids[0], ""]) == 0
+    assert _kinds(TaskStore(vault), ids) == [None, None]
+    batch = tmp_path / "kinds.json"
+    batch.write_text(json.dumps({"KC-W02": "\u017dvalgyba"}, ensure_ascii=False), encoding="utf-8")
+    assert cli.main([*base, "--core", core, "--from", str(batch)]) == 0
+    assert _kinds(TaskStore(vault), ids) == [None, None]
+    assert cli.main([*base, "--core", core, "--from", str(batch), "--commit"]) == 0
+    assert _kinds(TaskStore(vault), ids) == [None, "\u017dvalgyba"]
+    capsys.readouterr()
+    for bad in ([], [ids[0]], ["--core", core], ["--from", str(batch)], [ids[0], "Looks", "--commit"],
+                [ids[0], "Looks", "--core", core, "--from", str(batch)]):
+        assert cli.main([*base, *bad]) == 2, bad
+    assert _kinds(TaskStore(vault), ids) == [None, "\u017dvalgyba"]
+
+
+def test_mcp_wave_kind(vault, monkeypatch):
+    _, ts, core = _project(vault)
+    [a] = _waves(ts, core, [None])
+    monkeypatch.setenv("TASKMEM_VAULT", str(vault))
+    asyncio.run(mcp_server.server.call_tool("wave_kind", {"wave_id": a, "work_kind": "Looks"}))
+    assert _kinds(TaskStore(vault), [a]) == ["Looks"]
+    asyncio.run(mcp_server.server.call_tool("wave_kind", {"wave_id": a, "work_kind": ""}))
+    assert _kinds(TaskStore(vault), [a]) == [None]

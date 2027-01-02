@@ -1,6 +1,8 @@
 """`tm task …` and `tm wave …` (tasks and waves, through the task store)."""
 from __future__ import annotations
 
+import json
+
 from ..core.ops import rebalance as rb
 from ..core.ops import reserve as rv
 from ..core.ops import schedule as sch
@@ -9,8 +11,9 @@ from ..core.ops import session as ses
 from ..core.ops import task as tk
 from ..core.ops import task_recall as tr
 from ..core.ops import wave as wv
+from ..core.ops import wave_kind as wk
 from ..core.ops import wave_list as wl
-from .common import Ctx, csv_arg, emit, fail, json_arg, read_text
+from .common import Ctx, csv_arg, emit, fail, json_arg, read_file_arg, read_text
 
 
 def _scope(args, ctx: Ctx):
@@ -68,7 +71,17 @@ def _rebalance(a, c):
     return res
 
 
+def _kind(a, c):
+    one, many = [a.wave_id, a.kind], [a.core, a.from_file]
+    if None not in one and many == [None, None] and not a.commit:
+        return wk.wave_kind(c.client, a.wave_id, a.kind)
+    if None not in many and one == [None, None]:
+        return wk.set_kinds(c.client, a.core, json.loads(read_file_arg(a.from_file)), commit=a.commit)
+    return fail("tm wave kind: give <wave_id> <kind>, or --core C --from FILE [--commit]")
+
+
 WAVE_VERBS = {
+    "kind": _kind,
     "list": lambda a, c: wl.wave_list(c.store, c.client, core=a.core, realm=a.realm),
     "rebalance": _rebalance,
     "open": lambda a, c: wv.wave_open(c.store, c.client, a.core_id, a.label, code=a.code, realm=a.realm,
@@ -145,6 +158,13 @@ def _register_wave(w) -> None:
     p.add_argument("--realm", help="also list the core in this realm's task_cores")
     p.add_argument("--description")
     p.add_argument("--kind", help="kind of work (reuse one already in use)")
+    p = w.add_parser("kind", help="set the kind of work of one wave, or of many from a file")
+    p.add_argument("wave_id", nargs="?")
+    p.add_argument("kind", nargs="?", help="kind of work ('' clears it)")
+    p.add_argument("--core", help="task core id, title or basename (with --from)")
+    p.add_argument("--from", dest="from_file", metavar="FILE",
+                   help="UTF-8 JSON object {wave id or code: kind}, or - for stdin")
+    p.add_argument("--commit", action="store_true", help="write the batch (default: preview)")
     p = w.add_parser("rebalance", help="move a wave's branch tasks above the soft cap (12) into overflow waves")
     p.add_argument("wave_id", nargs="?")
     p.add_argument("--all", action="store_true", help="every over-cap wave of every realm (the nightly job)")

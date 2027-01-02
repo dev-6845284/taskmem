@@ -8,6 +8,8 @@ upkeep_next() checks every job in priority order and returns the ones that are d
                                      deterministic: `tm wave rebalance --all --commit`; needs dotpm)
   usage_plan        taskmem 7 d      the usage log reached its threshold (usage.usage_status)
   wave_archive      realm   1 d      a closed wave is ≥ 7 days old (upkeep.wave_archive_plan; needs dotpm)
+  wave_kind         realm   1 d      a core with > 12 waves has waves without a kind of work
+                                     (wave_kind.unsorted_waves; needs dotpm)
   memory_summarize  realm   1 d      summarize.archive_plan lists a branch or trunk (incl. old facts ≥ 30 d)
   topology          realm   7 d      topology.memory_topology has findings
 
@@ -32,9 +34,11 @@ from .summarize import archive_plan
 from .topology import memory_topology
 from .upkeep import wave_archive_plan
 from .usage import USAGE_REALM, usage_status
+from .wave_kind import unsorted_waves
 
 VAULT = "*"
-CADENCE = {"validate": 1, "wave_rebalance": 1, "usage_plan": 7, "wave_archive": 1, "memory_summarize": 1, "topology": 7}
+CADENCE = {"validate": 1, "wave_rebalance": 1, "usage_plan": 7, "wave_archive": 1, "wave_kind": 1,
+           "memory_summarize": 1, "topology": 7}
 JOBS = tuple(CADENCE)
 DETERMINISTIC = ("validate", "wave_rebalance")
 STEPS = {
@@ -49,6 +53,9 @@ STEPS = {
                    "branch with force=true and covers = the notes you planned from. upkeep_done('usage_plan')."),
     "wave_archive": ("For each listed wave: wave_archive(wave_id, mode='plan'), write the bullets citing every "
                      "task in must_cite, then mode='commit'. upkeep_done('wave_archive', realm)."),
+    "wave_kind": ("For each listed wave: read its title and task titles, pick the kind of work (reuse one from "
+                  "kinds when it fits; a new one only for a clearly different kind), then wave_kind(wave_id, "
+                  "work_kind). upkeep_done('wave_kind', realm)."),
     "memory_summarize": ("For each listed target: memory_summarize(target, mode='plan'), write ≤ 15 bullets that "
                          "cite every covered node once and add nothing new, then mode='commit' with covers. "
                          "upkeep_done('memory_summarize', realm)."),
@@ -95,6 +102,17 @@ def _job(job: str, realm: str, reason: str, targets: list | None = None) -> dict
             "deterministic": job in DETERMINISTIC}
 
 
+def _kind_job(store: Store, client, realm: str, state: dict, now: datetime, errors: dict) -> list[dict]:
+    if client is None or _rested(state, "wave_kind", realm, now):
+        return []
+    try:
+        waves = unsorted_waves(store, client, realm)
+    except TmError as exc:
+        errors[f"wave_kind:{realm}"] = f"{exc.code}: {exc.message}"
+        return []
+    return [_job("wave_kind", realm, f"{len(waves)} wave(s) without a kind of work", waves)] if waves else []
+
+
 def _realm_jobs(store: Store, client, realm: str, state: dict, now: datetime, errors: dict) -> list[dict]:
     out = []
     if client is not None and not _rested(state, "wave_archive", realm, now):
@@ -105,6 +123,7 @@ def _realm_jobs(store: Store, client, realm: str, state: dict, now: datetime, er
         if waves:
             out.append(_job("wave_archive", realm, f"{len(waves)} closed wave(s) due",
                             [{"wave": w["wave"], "wave_id": w["wave_id"]} for w in waves]))
+    out += _kind_job(store, client, realm, state, now, errors)
     if not _rested(state, "memory_summarize", realm, now):
         due = archive_plan(store, realm, now=now)
         if due:
@@ -151,7 +170,7 @@ def upkeep_next(store: Store, client=None, realm: str | None = None, now: dateti
     if errors:
         out["errors"] = errors
     if client is None:
-        out["skipped"] = "wave_rebalance, wave_archive (no dotpm client)"
+        out["skipped"] = "wave_rebalance, wave_archive, wave_kind (no dotpm client)"
     return out
 
 

@@ -337,6 +337,7 @@ def memory_tree(realm: str) -> list:
 @server.tool(name="upkeep_next", description=(
     "Idle upkeep: the due optimisation jobs in priority order — validate (daily), wave_rebalance (a wave "
     "of any realm above 12 branch tasks), usage_plan (the usage log reached its threshold), wave_archive, "
+    "wave_kind (waves without a kind of work), "
     "memory_summarize (incl. branches with facts idle ≥ 30 d), "
     "topology (weekly). Each job has realm, reason, targets and steps. Do the first job, then call "
     "upkeep_done(job, realm). Read-only; realm omitted = every realm (unlinked_cores: task cores no "
