@@ -48,6 +48,20 @@ def kind_counts(kinds: Iterable[str | None]) -> dict[str, int]:
     return counts
 
 
+def kind_warnings(kind: str | None, before: dict[str, int], n_waves: int) -> list[str]:
+    """W_WORK_KIND advice for one wave: `before` = kind_counts of the project's other waves, `n_waves` =
+    all its waves, this one included."""
+    names = ", ".join(before) or "none"
+    if kind is None:
+        if n_waves <= LIMIT and not before:
+            return []
+        return ["W_WORK_KIND this wave has no kind of work; set one with wave_kind(wave_id, work_kind). "
+                f"Kinds in use: {names}"]
+    if match_kind(kind, before) in before or len(before) < MAX_KINDS:
+        return []
+    return [f"W_WORK_KIND {kind} is kind number {len(before) + 1} of this project; reuse one if it fits: {names}"]
+
+
 def group_waves(waves: Sequence[tuple[str, str | None]]) -> dict[str, str]:
     """`(wave id, kind)` in number order -> {wave id: group name}; {} for LIMIT waves or fewer."""
     if len(waves) <= LIMIT:

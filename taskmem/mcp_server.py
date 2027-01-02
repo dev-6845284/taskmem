@@ -209,11 +209,12 @@ def task_update(task_id: str, status: str | None = None, progress: int | None = 
 @server.tool(name="wave_open", description=(
     "Open the next wave of a task core (top-level project) as a sub-project '<CODE>-W<nn> <label>' "
     "with 'prev: [[previous wave]]'. Idempotent by label. realm: also list the core in that realm's "
-    "task_cores (so briefs find the realm's memory)."))
+    "task_cores (so briefs find the realm's memory). work_kind: name the kind of work, reusing a kind "
+    "already in use."))
 def wave_open(core_project_id: str, label: str, code: str | None = None, realm: str | None = None,
-              description: str | None = None) -> dict:
+              description: str | None = None, work_kind: str | None = None) -> dict:
     return _run(lambda: wv.wave_open(_store(), _client(), core_project_id, label, code=code, realm=realm,
-                                     description=description))
+                                     description=description, work_kind=work_kind))
 
 
 @server.tool(name="wave_archive", description=(

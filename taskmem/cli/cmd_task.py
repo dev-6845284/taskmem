@@ -72,7 +72,7 @@ WAVE_VERBS = {
     "list": lambda a, c: wl.wave_list(c.store, c.client, core=a.core, realm=a.realm),
     "rebalance": _rebalance,
     "open": lambda a, c: wv.wave_open(c.store, c.client, a.core_id, a.label, code=a.code, realm=a.realm,
-                                      description=a.description),
+                                      description=a.description, work_kind=a.kind),
     "archive": lambda a, c: wv.wave_archive(c.store, c.client, a.wave_id, mode="commit" if a.commit else "plan",
                                             bullets_md=read_text(a.bullets), title=a.title, realm=a.realm,
                                             force=a.force),
@@ -144,6 +144,7 @@ def _register_wave(w) -> None:
     p.add_argument("--code", help="wave code (default: the last wave's, else the core title's initials)")
     p.add_argument("--realm", help="also list the core in this realm's task_cores")
     p.add_argument("--description")
+    p.add_argument("--kind", help="kind of work (reuse one already in use)")
     p = w.add_parser("rebalance", help="move a wave's branch tasks above the soft cap (12) into overflow waves")
     p.add_argument("wave_id", nargs="?")
     p.add_argument("--all", action="store_true", help="every over-cap wave of every realm (the nightly job)")

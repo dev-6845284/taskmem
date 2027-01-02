@@ -81,6 +81,7 @@ def _commit(store, client, core, code, wave, base, realm, overflow) -> list[dict
     moved, k = [], 0
     while overflow:
         res = wv.wave_open(store, client, core["id"], _overflow_label(base, k), code=code, realm=realm,
+                           work_kind=wave.get("work_kind"),
                            description=f"Overflow of {basename(wave)} (wave_rebalance: soft cap {SOFT} "
                                        "branch tasks). Plain text, not a link: waves link only as a chain.")
         target = res["project"]

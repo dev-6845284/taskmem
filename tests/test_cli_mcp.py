@@ -125,6 +125,7 @@ ARGS_ADDED: dict[str, set[str]] = {   # tool -> optional params added since a2ac
     "task_done": {"node"},                    # TASK LOCK (fencing)
     "memory_add": {"node"},
     "memory_update": {"node"},
+    "wave_open": {"work_kind"},               # WAVE GROUPS
 }
 
 
