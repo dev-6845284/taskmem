@@ -4,7 +4,7 @@ Agents used to put every new task in the wave they already knew (the newest one,
 named), so one wave grew into a star: the graph draws a beam to the wave from every task in it, subtasks
 included (each task's `projectId` is an `up` link). The hard caps count only branch tasks and sit high
 (task.WAVE_CAPS 12/20). These checks give advice on top of the caps. They are plain rules (no LLM), and
-each warning names the wave_open call to make instead (for a full wave, with that wave's kind of work):
+each warning names the wave_open call to make instead (with a full wave's kind, if the task fits it):
 
   W_WAVE_FULL  the wave already holds ADVISE_BRANCH branch tasks, or ADVISE_TOTAL tasks counting
                subtasks (the beams in the graph)
@@ -75,12 +75,13 @@ def wave_advice(client, wave: dict, title: str) -> dict:
     fam = family(title)
     core = api_core(client, wave)
     label = fam or " ".join(title.partition(" - ")[0].split()[:5])
-    hint, kind = _open_hint(core, label), stored_kind(wave.get("work_kind"))
+    hint, themed = _open_hint(core, label), len(branch) >= MIN_THEMED
+    families = {f for f in (family(t.get("title") or "") for t in branch) if f}
+    fit = _fit(wave, fam, families, hint) if themed else []
+    kind = None if fit else stored_kind(wave.get("work_kind"))    # a kind, once set, is never changed by wave_open
     full = _full(wave, len(branch), len(tasks), _open_hint(core, label, kind))
-    warnings = list(full)
-    if len(branch) >= MIN_THEMED:
-        families = {f for f in (family(t.get("title") or "") for t in branch) if f}
-        warnings += _fit(wave, fam, families, hint)
+    warnings = full + fit
+    if themed:
         cache: dict = {}
         if all(is_finished(client, t, cache) for t in branch):
             warnings.append(f"W_WAVE_DONE every branch task of wave {wave.get('title')!r} is finished; "

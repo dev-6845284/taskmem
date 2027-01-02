@@ -134,3 +134,14 @@ def test_only_a_full_wave_suggests_its_kind(vault):
 def test_task_create_description_mentions_work_kind():
     tools = {t.name: t for t in asyncio.run(mcp_server.server.list_tools())}
     assert "work_kind" in tools["task_create"].description
+
+
+def test_full_wave_kind_is_not_paired_with_a_new_codename(vault):
+    ts, core = _kind_core(vault)
+    wave = _kind_wave(ts, core, "KC-W01 TRAM", "Looks")
+    for i in range(wf.ADVISE_BRANCH):
+        ts.create_task(wave["id"], {"title": f"TRAM V{i} - x", "tags": ["tm/branch"]})
+    res = tk.task_create(ts, "OTHER - y", {"deliverables": 1, "est_calls": 5}, "d", "a", wave_id=wave["id"])
+    assert codes(res) == ["W_WAVE_FULL", "W_WAVE_FIT"]
+    assert res["suggest"]["label"] == "OTHER" and "work_kind" not in res["suggest"]
+    assert not any("work_kind=" in w for w in res["warnings"])
