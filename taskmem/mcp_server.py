@@ -167,7 +167,8 @@ def task_scope(task_id: str | None = None, scope_draft: dict | None = None, titl
     "= the check. Titles must not contain # ^ [ ] | \\ / : * ? \" < > % (E_SCHEMA). "
     "E_CAP at the wave/branch hard cap. Pick the wave by kind of work, not by recency: warnings "
     "W_WAVE_FULL (wave crowded), W_WAVE_FIT (new codename family) and W_WAVE_DONE (wave goal done) come "
-    "with `suggest`, the wave_open call to make for the next task of that kind."))
+    "with `suggest`, the wave_open call to make for the next task of that kind (for a crowded wave it "
+    "carries that wave's work_kind: pass it on)."))
 def task_create(title: str, scope: dict, deliverable: str, acceptance: str, wave_id: str | None = None,
                 parent_task_id: str | None = None, depends_on: list[str] | None = None,
                 kind: str = "branch") -> dict:

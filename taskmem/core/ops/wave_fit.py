@@ -4,7 +4,7 @@ Agents used to put every new task in the wave they already knew (the newest one,
 named), so one wave grew into a star: the graph draws a beam to the wave from every task in it, subtasks
 included (each task's `projectId` is an `up` link). The hard caps count only branch tasks and sit high
 (task.WAVE_CAPS 12/20). These checks give advice on top of the caps. They are plain rules (no LLM), and
-each warning names the wave_open call to make instead:
+each warning names the wave_open call to make instead (for a full wave, with that wave's kind of work):
 
   W_WAVE_FULL  the wave already holds ADVISE_BRANCH branch tasks, or ADVISE_TOTAL tasks counting
                subtasks (the beams in the graph)
@@ -23,6 +23,7 @@ import re
 
 from .chain import api_core
 from .task_records import is_finished
+from .wave_groups import stored_kind
 
 ADVISE_BRANCH = 8     # branch tasks: past this a wave reads as crowded (rebalance only acts above 12)
 ADVISE_TOTAL = 24     # all tasks of the wave, subtasks included (the wave's beams in the graph)
@@ -47,8 +48,9 @@ def _in_label(fam: str, wave_title: str) -> bool:
     return all(w.lower() in label for w in _WORD.findall(fam))
 
 
-def _open_hint(core: dict, label: str) -> str:
-    return f"open a wave for it: wave_open(core_project_id={core['id']!r}, label={label!r}, realm=…)"
+def _open_hint(core: dict, label: str, kind: str | None = None) -> str:
+    work = f", work_kind={kind!r}" if kind else ""
+    return f"open a wave for it: wave_open(core_project_id={core['id']!r}, label={label!r}, realm=…{work})"
 
 
 def _full(wave: dict, n_branch: int, n_total: int, hint: str) -> list[str]:
@@ -73,8 +75,9 @@ def wave_advice(client, wave: dict, title: str) -> dict:
     fam = family(title)
     core = api_core(client, wave)
     label = fam or " ".join(title.partition(" - ")[0].split()[:5])
-    hint = _open_hint(core, label)
-    warnings = _full(wave, len(branch), len(tasks), hint)
+    hint, kind = _open_hint(core, label), stored_kind(wave.get("work_kind"))
+    full = _full(wave, len(branch), len(tasks), _open_hint(core, label, kind))
+    warnings = list(full)
     if len(branch) >= MIN_THEMED:
         families = {f for f in (family(t.get("title") or "") for t in branch) if f}
         warnings += _fit(wave, fam, families, hint)
@@ -83,6 +86,8 @@ def wave_advice(client, wave: dict, title: str) -> dict:
             warnings.append(f"W_WAVE_DONE every branch task of wave {wave.get('title')!r} is finished; "
                             f"new work belongs in a new wave: {hint}")
     suggest = {"tool": "wave_open", "core_project_id": core["id"], "label": label} if warnings else None
+    if full and kind:       # a full wave overflows into more of the same work
+        suggest["work_kind"] = kind
     return {"warnings": warnings, "suggest": suggest}
 
 

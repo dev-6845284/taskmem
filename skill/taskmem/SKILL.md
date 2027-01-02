@@ -85,11 +85,11 @@ To add a fact:
 
   Reuse a wave only for the same goal: the next version or a fix of a codename already there (`TRAM V6` in the TRAM wave). Label the new wave after its goal (`TRAM themes`, `Usage log fixes`), not `<label> 2`, and pass its `work_kind` (below). `wave_open` gives it the next number and chains it, so never link waves by hand. task_create says so too: `W_WAVE_FULL`, `W_WAVE_FIT` (a new codename family) and `W_WAVE_DONE` come with `suggest`, the `wave_open` call to make. Move a misplaced task with `task_move(task_id, project_id=<new wave>)`.
 - **Kinds of work.** A kind is a short name for the sort of work a wave holds (`Looks`, `Crime cases`). Pass it as `work_kind` to `wave_open`. Reuse a kind in use when it fits: `wave_list` shows them (`kinds` for the core, `work_kind` per wave), and other capitals or extra spaces still join the same kind.
-  - A kind is 1–40 characters, does not end in a number and is not `Not sorted yet` (E_SCHEMA).
+  - A kind is 1–40 characters, does not end in a separate number (`Cases 2`) and is not `Not sorted yet` (E_SCHEMA).
   - `wave_kind(wave_id, work_kind)` sets or changes it later; `""` clears it. Archived waves can have one too. `wave_open` on an open wave that already exists fills a missing kind but never changes one.
   - A core with more than 12 waves (archived ones included) is shown in groups by kind, at most 12 waves each. A larger kind splits into `Cases 1`, `Cases 2`; waves without a kind are under `Not sorted yet`. `wave_list` gives each wave its `group`.
   - A `W_WORK_KIND` warning means the wave has no kind, or the core has more than 12 kinds: set one, or reuse one.
-  - To set many at once, put `{wave id or code: kind}` in a JSON file and run `tm wave kind --core <core> --from FILE`. It only previews; add `--commit` to write.
+  - To set many at once, put `{wave id or code: kind}` in a JSON file and run `tm wave kind --core <core> --from FILE`. It only previews; add `--commit` to write. A key that names no wave is listed under `unknown` in the preview, and `--commit` then refuses the whole batch.
 - **Create tasks** with `task_create(title, scope, deliverable, acceptance, …)`:
   - a branch task: `wave_id=…`;
   - a leaf task: `parent_task_id=…, kind="leaf"`. A leaf must be size M or smaller and carry an estimate.

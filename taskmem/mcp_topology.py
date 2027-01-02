@@ -62,9 +62,10 @@ def _cores(server, run, client, store) -> None:
 
 def _kinds(server, run, client) -> None:
     @server.tool(name="wave_kind", description=(
-        "Set or change a wave's kind of work (1-40 characters, not ending in a number); \"\" clears it. Reuse "
-        "a kind already in use (wave_list lists them): it takes the existing spelling. A project with more "
-        "than 12 waves is shown in groups by kind, at most 12 waves each. Archived waves are allowed."))
+        "Set or change a wave's kind of work (1-40 characters, not ending in a separate number (`Cases 2`)); "
+        "\"\" clears it. Reuse a kind already in use (wave_list lists them): it takes the existing spelling. A "
+        "project with more than 12 waves is shown in groups by kind, at most 12 waves each. Archived waves are "
+        "allowed."))
     def wave_kind(wave_id: str, work_kind: str) -> dict:
         return run(lambda: wk.wave_kind(client(), wave_id, work_kind))
 
