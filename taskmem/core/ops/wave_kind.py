@@ -75,9 +75,9 @@ def _resolve(waves: list[dict], wanted: dict[str, str | None]) -> tuple[dict[str
 
 
 def _spelled(waves: list[dict], targets: dict[str, str | None]) -> dict[str, str | None]:
-    """`targets` in one spelling per kind: that of the waves the batch leaves alone, else the first in
-    number order."""
-    seen = kind_counts(w.get("work_kind") for w in waves if w["id"] not in targets)
+    """`targets` in one spelling per kind: the one any wave of the core holds before the batch (named in it
+    or not), else the batch's first in number order."""
+    seen = kind_counts(w.get("work_kind") for w in waves)
     out = {}
     for wave_id in (w["id"] for w in waves if w["id"] in targets):
         kind = targets[wave_id]
@@ -95,6 +95,15 @@ def _find_core(client, core: str) -> dict:
     raise TmError("E_NOT_FOUND", f"no task core {core!r} (a top-level project)")
 
 
+def _write(client, changes: list[tuple[str, str | None]]) -> None:
+    for done, (wave_id, kind) in enumerate(changes):
+        try:
+            client.update_project(wave_id, {"work_kind": kind})
+        except TmError as exc:
+            raise TmError(exc.code, f"{exc.message}; {done} of {len(changes)} changes were written, "
+                                    "run the same batch again to write the rest", **exc.data) from exc
+
+
 def set_kinds(client, core: str, wanted: dict[str, str], commit: bool = False) -> dict:
     """Set the kinds of many waves of one core. `changes`, `unsorted` and `groups` describe the result
     of the batch, whether or not it is written (`commit`)."""
@@ -109,8 +118,7 @@ def set_kinds(client, core: str, wanted: dict[str, str], commit: bool = False) -
     changes = [{"wave": w["title"], "from": w.get("work_kind"), "to": new[w["id"]]} for w in changed]
     after = [(w["id"], new.get(w["id"], w.get("work_kind"))) for w in waves]
     if commit:
-        for w in changed:
-            client.update_project(w["id"], {"work_kind": new[w["id"]]})
+        _write(client, [(w["id"], new[w["id"]]) for w in changed])
     unsorted = [w["title"] for w, (_, kind) in zip(waves, after, strict=True) if stored_kind(kind) is None]
     return {"core": basename(top), "committed": commit, "changes": changes, "unchanged": len(new) - len(changed),
             "unknown": unknown, "unsorted": unsorted,

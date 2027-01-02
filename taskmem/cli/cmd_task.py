@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import json
+import sys
+from pathlib import Path
 
+from ..core.errors import TmError
 from ..core.ops import rebalance as rb
 from ..core.ops import reserve as rv
 from ..core.ops import schedule as sch
@@ -13,7 +16,7 @@ from ..core.ops import task_recall as tr
 from ..core.ops import wave as wv
 from ..core.ops import wave_kind as wk
 from ..core.ops import wave_list as wl
-from .common import Ctx, csv_arg, emit, fail, json_arg, read_file_arg, read_text
+from .common import Ctx, csv_arg, emit, fail, json_arg, read_text
 
 
 def _scope(args, ctx: Ctx):
@@ -71,12 +74,32 @@ def _rebalance(a, c):
     return res
 
 
+def _unique_keys(pairs: list[tuple]) -> dict:
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise TmError("E_SCHEMA", f"key {key!r} is in the batch file twice")
+        out[key] = value
+    return out
+
+
+def _batch_file(source: str):
+    """The JSON of `tm wave kind --from` (a UTF-8 file, with or without BOM, or - for stdin)."""
+    try:
+        text = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8-sig")
+        return json.loads(text.removeprefix("\ufeff"), object_pairs_hook=_unique_keys)
+    except OSError as exc:
+        raise TmError("E_NOT_FOUND", f"cannot read {source}: {exc.strerror}") from None
+    except ValueError as exc:   # malformed JSON, or bytes that are not UTF-8
+        raise TmError("E_SCHEMA", f"{source} is not a UTF-8 JSON file: {exc}") from None
+
+
 def _kind(a, c):
     one, many = [a.wave_id, a.kind], [a.core, a.from_file]
     if None not in one and many == [None, None] and not a.commit:
         return wk.wave_kind(c.client, a.wave_id, a.kind)
     if None not in many and one == [None, None]:
-        return wk.set_kinds(c.client, a.core, json.loads(read_file_arg(a.from_file)), commit=a.commit)
+        return wk.set_kinds(c.client, a.core, _batch_file(a.from_file), commit=a.commit)
     return fail("tm wave kind: give <wave_id> <kind>, or --core C --from FILE [--commit]")
 
 

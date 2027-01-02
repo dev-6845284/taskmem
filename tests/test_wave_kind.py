@@ -296,3 +296,81 @@ def test_mcp_wave_kind(vault, monkeypatch):
     assert _kinds(TaskStore(vault), [a]) == ["Looks"]
     asyncio.run(mcp_server.server.call_tool("wave_kind", {"wave_id": a, "work_kind": ""}))
     assert _kinds(TaskStore(vault), [a]) == [None]
+
+
+def test_batch_keeps_a_spelling_held_by_a_named_wave(vault):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, [None, "Looks", "Looks"])
+    res = wk.set_kinds(ts, core, {"KC-W01": "looks", "KC-W02": "Looks", "KC-W03": "Looks"}, commit=True)
+    assert res["changes"] == [{"wave": "KC-W01 w", "from": None, "to": "Looks"}] and res["unchanged"] == 2
+    assert _kinds(ts, ids) == ["Looks"] * 3
+
+
+def test_batch_cannot_respell_a_kind_by_naming_every_holder(vault):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, ["Looks", "Looks"])
+    res = wk.set_kinds(ts, core, {"KC-W01": "looks", "KC-W02": "LOOKS"}, commit=True)
+    assert res["changes"] == [] and res["unchanged"] == 2 and _kinds(ts, ids) == ["Looks", "Looks"]
+
+
+def _batch(vault, core, path, *extra):
+    return cli.main(["--vault", str(vault), "--json", "wave", "kind", "--core", core, "--from", str(path), *extra])
+
+
+def _error(capsys):
+    return json.loads(capsys.readouterr().err)["error"]
+
+
+def test_cli_batch_refuses_a_repeated_key(vault, tmp_path, capsys):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, [None, None])
+    batch = tmp_path / "twice.json"
+    batch.write_text('{"KC-W01": "Looks", "KC-W02": "Looks", "KC-W02": "Sounds"}', encoding="utf-8")
+    assert _batch(vault, core, batch, "--commit") == 2
+    err = _error(capsys)
+    assert err["code"] == "E_SCHEMA" and "KC-W02" in err["message"] and _kinds(TaskStore(vault), ids) == [None, None]
+
+
+@pytest.mark.parametrize(("content", "code", "exit_code"), [
+    (None, "E_NOT_FOUND", 3), (b'{"KC-W01": ', "E_SCHEMA", 2), (b'{"KC-W01": "\xff"}', "E_SCHEMA", 2)],
+    ids=["missing", "malformed", "not-utf8"])
+def test_cli_batch_reports_a_bad_file(vault, tmp_path, capsys, content, code, exit_code):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, [None])
+    batch = tmp_path / "bad.json"
+    if content is not None:
+        batch.write_bytes(content)
+    assert _batch(vault, core, batch, "--commit") == exit_code
+    err = _error(capsys)
+    assert err["code"] == code and "bad.json" in err["message"] and _kinds(TaskStore(vault), ids) == [None]
+
+
+def test_cli_batch_accepts_a_bom(vault, tmp_path):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, [None])
+    batch = tmp_path / "bom.json"
+    batch.write_text('{"KC-W01": "Looks"}', encoding="utf-8-sig")
+    assert _batch(vault, core, batch, "--commit") == 0
+    assert _kinds(TaskStore(vault), ids) == ["Looks"]
+
+
+class _SecondWriteFails(TaskStore):
+    writes = 0
+
+    def update_project(self, project_id, fields, expected_updated_at=None):
+        self.writes += 1
+        if self.writes == 2:
+            raise TmError("E_CONFLICT", "project changed", holder="x")
+        return super().update_project(project_id, fields, expected_updated_at)
+
+
+def test_batch_that_fails_partway_says_how_far_it_got(vault):
+    _, ts, core = _project(vault)
+    ids = _waves(ts, core, [None, None, None])
+    wanted = {f"KC-W{n:02d}": "Looks" for n in (1, 2, 3)}
+    with pytest.raises(TmError) as e:
+        wk.set_kinds(_SecondWriteFails(vault), core, wanted, commit=True)
+    assert e.value.code == "E_CONFLICT" and e.value.data == {"holder": "x"}
+    assert "project changed" in e.value.message and "1 of 3 changes were written" in e.value.message
+    assert "run the same batch again" in e.value.message and _kinds(ts, ids) == ["Looks", None, None]
+    assert len(wk.set_kinds(ts, core, wanted, commit=True)["changes"]) == 2 and _kinds(ts, ids) == ["Looks"] * 3
