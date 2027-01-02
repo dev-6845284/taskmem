@@ -30,17 +30,17 @@ def test_unsorted_waves_form_their_own_groups():
 
 
 def test_case_does_not_split_a_group():
-    got = group_waves(ws("Crime cases", "crime CASES", *["Looks"] * 11))
-    assert got["w01"] == got["w02"] == "Crime cases"
+    got = group_waves(ws("Kite repairs", "kite REPAIRS", *["Looks"] * 11))
+    assert got["w01"] == got["w02"] == "Kite repairs"
 
 
 def test_clean_and_match():
-    assert clean_kind("  Crime   cases ") == "Crime cases" and clean_kind(" ") is None and clean_kind(None) is None
-    assert match_kind("crime CASES", ["Looks", "Crime cases"]) == "Crime cases"
+    assert clean_kind("  Kite   repairs ") == "Kite repairs" and clean_kind(" ") is None and clean_kind(None) is None
+    assert match_kind("kite REPAIRS", ["Looks", "Kite repairs"]) == "Kite repairs"
     assert match_kind("Sound", ["Looks"]) == "Sound"
 
 
-@pytest.mark.parametrize("bad", ["x" * 41, "not sorted YET", "Crime cases 2"])
+@pytest.mark.parametrize("bad", ["x" * 41, "not sorted YET", "Kite repairs 2"])
 def test_bad_kinds_are_refused(bad):
     with pytest.raises(TmError) as e:
         clean_kind(bad)
@@ -48,10 +48,10 @@ def test_bad_kinds_are_refused(bad):
 
 
 def test_hand_edited_kinds_are_tidied_or_count_as_unsorted():
-    got = group_waves(ws("Crime cases", "Crime  cases ", " ", "Cases 1", "Not sorted yet", 7, *["Looks"] * 7))
-    assert got["w01"] == got["w02"] == "Crime cases"
+    got = group_waves(ws("Kite repairs", "Kite  repairs ", " ", "Cases 1", "Not sorted yet", 7, *["Looks"] * 7))
+    assert got["w01"] == got["w02"] == "Kite repairs"
     assert {got[w] for w in ("w03", "w04", "w05", "w06")} == {"Not sorted yet"}
-    assert kind_counts([" Crime  cases", "crime cases", " ", "Cases 1", 7]) == {"Crime cases": 2}
+    assert kind_counts([" Kite  repairs", "kite repairs", " ", "Cases 1", 7]) == {"Kite repairs": 2}
     assert stored_kind(" Looks ") == "Looks" and stored_kind("Cases 1") is None and stored_kind(["a"]) is None
 
 

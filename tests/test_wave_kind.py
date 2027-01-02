@@ -49,11 +49,11 @@ def _stored(ts, res):
 
 def test_open_stores_the_kind_in_the_existing_spelling(vault):
     st, ts, core = _project(vault)
-    first = _open(st, ts, core, "a", "Crime cases")
-    assert first["work_kind"] == "Crime cases" and first["kinds"] == {"Crime cases": 1} and first["warnings"] == []
-    second = _open(st, ts, core, "b", "crime  CASES")
-    assert second["work_kind"] == "Crime cases" == _stored(ts, second)
-    assert second["kinds"] == {"Crime cases": 2} and second["warnings"] == []
+    first = _open(st, ts, core, "a", "Kite repairs")
+    assert first["work_kind"] == "Kite repairs" and first["kinds"] == {"Kite repairs": 1} and first["warnings"] == []
+    second = _open(st, ts, core, "b", "kite  REPAIRS")
+    assert second["work_kind"] == "Kite repairs" == _stored(ts, second)
+    assert second["kinds"] == {"Kite repairs": 2} and second["warnings"] == []
 
 
 def test_open_without_a_kind_warns_only_when_it_matters(vault):
@@ -127,10 +127,10 @@ def test_rebalance_of_a_wave_with_an_invalid_stored_kind(vault):
 def test_open_reads_hand_edited_kinds_tidied(vault):
     st, ts, core = _project(vault)
     first = _open(st, ts, core, "a")["project"]
-    ts.update_project(first["id"], {"work_kind": "Crime  cases"})
-    second = _open(st, ts, core, "b", "crime cases")
-    assert second["work_kind"] == "Crime cases" and second["kinds"] == {"Crime cases": 2}
-    assert _open(st, ts, core, "a")["work_kind"] == "Crime cases"
+    ts.update_project(first["id"], {"work_kind": "Kite  repairs"})
+    second = _open(st, ts, core, "b", "kite repairs")
+    assert second["work_kind"] == "Kite repairs" and second["kinds"] == {"Kite repairs": 2}
+    assert _open(st, ts, core, "a")["work_kind"] == "Kite repairs"
     ts.update_project(first["id"], {"work_kind": "Cases 2"})             # unusable: counts as missing
     again = _open(st, ts, core, "a", "Looks")
     assert again["work_kind"] == "Looks" == _stored(ts, again)
@@ -185,19 +185,19 @@ def test_wave_kind_sets_changes_and_clears(vault):
 def test_batch_previews_then_commits(vault):
     _, ts, core = _project(vault)
     ids = _waves(ts, core, ["Looks"] + [None] * 12)
-    wanted = {"KC-W01": "Looks", ids[1]: "looks", "KC-W03": "Crime cases", "KC-W04": "crime  CASES"}
+    wanted = {"KC-W01": "Looks", ids[1]: "looks", "KC-W03": "Kite repairs", "KC-W04": "kite  REPAIRS"}
     preview = wk.set_kinds(ts, "Kind core", wanted)
     assert preview == {
         "core": "Kind core", "committed": False, "unchanged": 1, "unknown": [],
         "changes": [{"wave": "KC-W02 w", "from": None, "to": "Looks"},
-                    {"wave": "KC-W03 w", "from": None, "to": "Crime cases"},
-                    {"wave": "KC-W04 w", "from": None, "to": "Crime cases"}],
+                    {"wave": "KC-W03 w", "from": None, "to": "Kite repairs"},
+                    {"wave": "KC-W04 w", "from": None, "to": "Kite repairs"}],
         "unsorted": [f"KC-W{n:02d} w" for n in range(5, 14)],
-        "groups": {"Looks": 2, "Crime cases": 2, "Not sorted yet": 9}}
+        "groups": {"Looks": 2, "Kite repairs": 2, "Not sorted yet": 9}}
     assert _kinds(ts, ids) == ["Looks"] + [None] * 12
     done = wk.set_kinds(ts, core, wanted, commit=True)
     assert done == {**preview, "committed": True}
-    assert _kinds(ts, ids[:4]) == ["Looks", "Looks", "Crime cases", "Crime cases"]
+    assert _kinds(ts, ids[:4]) == ["Looks", "Looks", "Kite repairs", "Kite repairs"]
     again = wk.set_kinds(ts, core, wanted, commit=True)
     assert again["changes"] == [] and again["unchanged"] == 4
 
