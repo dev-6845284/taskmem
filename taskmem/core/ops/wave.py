@@ -29,7 +29,7 @@ from .chain import WAVE_RE, api_core, api_waves, relink_live
 from .memory import clean_title, summary
 from .realm import find_realm, link_core_to_realm, realm_for_core, taken_ids
 from .task_records import basename, field, is_finished, proj_ref, sections
-from .wave_groups import clean_kind, kind_counts, kind_warnings, match_kind
+from .wave_groups import clean_kind, kind_counts, kind_warnings, match_kind, stored_kind
 
 CLOSED_DAYS = 7      # §4/§5: a wave is archived 7 days after its last task finished
 PACKET_LINES = 6
@@ -52,9 +52,14 @@ def _open_core(client, core_project_id: str) -> dict:
     return core
 
 
+def _core_waves(client, core: dict) -> list[tuple[int, str | None, dict]]:
+    """(number, code or None, project) of every wave of the core (chained, any depth), archived too."""
+    return api_waves(client.list_projects(include_archived=True) or [], core["id"])
+
+
 def _numbered_waves(client, core: dict) -> list[tuple[int, str, dict]]:
-    """(number, code, project) of every `<CODE>-W<nn>` wave of the core (chained, any depth), archived too."""
-    return [w for w in api_waves(client.list_projects(include_archived=True) or [], core["id"]) if w[1]]
+    """The `<CODE>-W<nn>` waves of `_core_waves`."""
+    return [w for w in _core_waves(client, core) if w[1]]
 
 
 def _same_open_wave(numbered: list[tuple[int, str, dict]], label: str, code: str) -> dict | None:
@@ -74,11 +79,11 @@ def _kind_result(waves: list[dict], wave: dict | None, kind: str | None) -> dict
 
 
 def _reopen(client, waves: list[dict], wave: dict, kind: str | None) -> dict:
-    """An open wave with this label exists: fill a missing kind, never overwrite one."""
-    if kind and not wave.get("work_kind"):
+    """An open wave with this label exists: fill a missing (or unusable) kind, never overwrite one."""
+    have = stored_kind(wave.get("work_kind"))
+    if kind and not have:
         client.update_project(wave["id"], {"work_kind": kind})
-    return {"project": proj_ref(wave), "prev": None, "existing": True,
-            **_kind_result(waves, wave, wave.get("work_kind") or kind)}
+    return {"project": proj_ref(wave), "prev": None, "existing": True, **_kind_result(waves, wave, have or kind)}
 
 
 def wave_open(store: Store, client, core_project_id: str, label: str, code: str | None = None,
@@ -92,7 +97,7 @@ def wave_open(store: Store, client, core_project_id: str, label: str, code: str 
         raise TmError("E_SCHEMA", "label is required")
     kind = clean_kind(work_kind)
     core = _open_core(client, core_project_id)
-    every = api_waves(client.list_projects(include_archived=True) or [], core["id"])
+    every = _core_waves(client, core)
     waves, numbered = [w for _, _, w in every], [w for w in every if w[1]]
     if kind:
         kind = match_kind(kind, kind_counts(w.get("work_kind") for w in waves))

@@ -6,7 +6,7 @@ from collections import Counter
 import pytest
 
 from taskmem.core.errors import TmError
-from taskmem.core.ops.wave_groups import clean_kind, group_waves, kind_counts, match_kind
+from taskmem.core.ops.wave_groups import clean_kind, group_waves, kind_counts, match_kind, stored_kind
 
 
 def ws(*kinds):
@@ -45,6 +45,14 @@ def test_bad_kinds_are_refused(bad):
     with pytest.raises(TmError) as e:
         clean_kind(bad)
     assert e.value.code == "E_SCHEMA"
+
+
+def test_hand_edited_kinds_are_tidied_or_count_as_unsorted():
+    got = group_waves(ws("Crime cases", "Crime  cases ", " ", "Cases 1", "Not sorted yet", 7, *["Looks"] * 7))
+    assert got["w01"] == got["w02"] == "Crime cases"
+    assert {got[w] for w in ("w03", "w04", "w05", "w06")} == {"Not sorted yet"}
+    assert kind_counts([" Crime  cases", "crime cases", " ", "Cases 1", 7]) == {"Crime cases": 2}
+    assert stored_kind(" Looks ") == "Looks" and stored_kind("Cases 1") is None and stored_kind(["a"]) is None
 
 
 def test_kind_counts():

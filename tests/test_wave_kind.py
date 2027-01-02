@@ -1,8 +1,11 @@
 """work_kind: the kind of work stored on a wave's project note."""
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 
+from taskmem import cli, mcp_server
 from taskmem.core.errors import TmError
 from taskmem.core.ops import rebalance as rb
 from taskmem.core.ops import wave as wv
@@ -104,3 +107,41 @@ def test_overflow_waves_inherit_the_kind(vault):
         ts.create_task(wave["id"], {"title": f"Look {i:02d}", "tags": ["tm/branch"]})
     moved = rb.wave_rebalance(st, ts, wave["id"], mode="commit")["moved"]
     assert [ts.get_project(m["wave_id"])["work_kind"] for m in moved] == ["Looks"]
+
+
+def test_rebalance_of_a_wave_with_an_invalid_stored_kind(vault):
+    st, ts, core = _project(vault)
+    wave = _open(st, ts, core, "a")["project"]
+    ts.update_project(wave["id"], {"work_kind": "Cases 2"})              # a hand edit
+    for i in range(13):
+        ts.create_task(wave["id"], {"title": f"Look {i:02d}", "tags": ["tm/branch"]})
+    moved = rb.wave_rebalance(st, ts, wave["id"], mode="commit")["moved"]
+    assert [ts.get_project(m["wave_id"])["work_kind"] for m in moved] == [None]
+
+
+def test_open_reads_hand_edited_kinds_tidied(vault):
+    st, ts, core = _project(vault)
+    first = _open(st, ts, core, "a")["project"]
+    ts.update_project(first["id"], {"work_kind": "Crime  cases"})
+    second = _open(st, ts, core, "b", "crime cases")
+    assert second["work_kind"] == "Crime cases" and second["kinds"] == {"Crime cases": 2}
+    assert _open(st, ts, core, "a")["work_kind"] == "Crime cases"
+    ts.update_project(first["id"], {"work_kind": "Cases 2"})             # unusable: counts as missing
+    again = _open(st, ts, core, "a", "Looks")
+    assert again["work_kind"] == "Looks" == _stored(ts, again)
+
+
+def test_cli_kind_reaches_the_stored_wave(vault, capsys):
+    _, ts, core = _project(vault)
+    args = ["--vault", str(vault), "--json", "wave", "open", core, "--label", "a", "--kind", "Looks"]
+    assert cli.main(args) == 0
+    capsys.readouterr()
+    assert [p["work_kind"] for p in TaskStore(vault).list_projects() if p["title"].endswith("-W01 a")] == ["Looks"]
+
+
+def test_mcp_work_kind_reaches_the_stored_wave(vault, monkeypatch):
+    _, ts, core = _project(vault)
+    monkeypatch.setenv("TASKMEM_VAULT", str(vault))
+    args = {"core_project_id": core, "label": "a", "work_kind": "Looks"}
+    asyncio.run(mcp_server.server.call_tool("wave_open", args))
+    assert [p["work_kind"] for p in TaskStore(vault).list_projects() if p["title"].endswith("-W01 a")] == ["Looks"]

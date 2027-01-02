@@ -32,16 +32,27 @@ def clean_kind(text: str | None) -> str | None:
     return kind
 
 
+def stored_kind(value: object) -> str | None:
+    """A kind read back from a note: cleaned, or None when it is not text or clean_kind refuses it (a hand
+    edit), so that such a wave counts as unsorted."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return clean_kind(value)
+    except TmError:
+        return None
+
+
 def match_kind(kind: str, existing: Iterable[str]) -> str:
     """The existing spelling of `kind` (ignoring case), else `kind` itself."""
     folded = kind.casefold()
     return next((k for k in existing if k.casefold() == folded), kind)
 
 
-def kind_counts(kinds: Iterable[str | None]) -> dict[str, int]:
-    """First spelling seen -> number of waves; waves without a kind are left out."""
+def kind_counts(kinds: Iterable[object]) -> dict[str, int]:
+    """Stored values -> {first spelling seen: number of waves}; waves without a usable kind are left out."""
     counts: dict[str, int] = {}
-    for kind in kinds:
+    for kind in map(stored_kind, kinds):
         if kind is not None:
             name = match_kind(kind, counts)
             counts[name] = counts.get(name, 0) + 1
@@ -68,7 +79,7 @@ def group_waves(waves: Sequence[tuple[str, str | None]]) -> dict[str, str]:
         return {}
     members: dict[str, list[str]] = {}
     for wave_id, kind in waves:
-        members.setdefault(match_kind(kind or UNSORTED, members), []).append(wave_id)
+        members.setdefault(match_kind(stored_kind(kind) or UNSORTED, members), []).append(wave_id)
     groups: dict[str, str] = {}
     for name, ids in members.items():
         for i, wave_id in enumerate(ids):
