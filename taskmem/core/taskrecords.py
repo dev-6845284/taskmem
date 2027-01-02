@@ -12,7 +12,8 @@ from __future__ import annotations
 from .taskbody import project_description, task_description
 from .taskindex import Item, TaskIndex
 
-PROJECT_LIST_KEYS = ("id", "path", "title", "icon", "color", "parentId", "archived", "taskCount", "doneCount")
+PROJECT_LIST_KEYS = ("id", "path", "title", "icon", "color", "parentId", "archived", "taskCount", "doneCount",
+                     "work_kind")
 
 
 def ref_id(idx: TaskIndex, link) -> str | None:
@@ -44,7 +45,8 @@ def project_record(idx: TaskIndex, item: Item, settings: dict, full: bool = True
     complete = {s["id"] for s in settings["statuses"] if s.get("complete")}
     rec = {"id": item.id, "path": item.rel, "title": item.title, "icon": m.get("icon"), "color": m.get("color"),
            "parentId": ref_id(idx, m.get("parent")), "archived": project_archived(idx, item),
-           "taskCount": len(live), "doneCount": sum(t.meta.get("status") in complete for t in live)}
+           "taskCount": len(live), "doneCount": sum(t.meta.get("status") in complete for t in live),
+           "work_kind": m.get("work_kind")}
     if not full:
         return {k: rec[k] for k in PROJECT_LIST_KEYS}
     rec.update({"description": project_description(item.body), "teamMembers": list(m.get("teamMembers") or []),

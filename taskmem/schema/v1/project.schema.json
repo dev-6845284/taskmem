@@ -49,6 +49,11 @@
     "archived": {
       "type": "boolean"
     },
+    "work_kind": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
     "customFields": {
       "type": "array"
     },
