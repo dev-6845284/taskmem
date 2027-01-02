@@ -1,6 +1,11 @@
 """`tm task …` and `tm wave …` (tasks and waves, through the task store)."""
 from __future__ import annotations
 
+import json
+import sys
+from pathlib import Path
+
+from ..core.errors import TmError
 from ..core.ops import rebalance as rb
 from ..core.ops import reserve as rv
 from ..core.ops import schedule as sch
@@ -9,6 +14,7 @@ from ..core.ops import session as ses
 from ..core.ops import task as tk
 from ..core.ops import task_recall as tr
 from ..core.ops import wave as wv
+from ..core.ops import wave_kind as wk
 from ..core.ops import wave_list as wl
 from .common import Ctx, csv_arg, emit, fail, json_arg, read_text
 
@@ -68,11 +74,41 @@ def _rebalance(a, c):
     return res
 
 
+def _unique_keys(pairs: list[tuple]) -> dict:
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise TmError("E_SCHEMA", f"key {key!r} is in the batch file twice")
+        out[key] = value
+    return out
+
+
+def _batch_file(source: str):
+    """The JSON of `tm wave kind --from` (a UTF-8 file, with or without BOM, or - for stdin)."""
+    try:
+        text = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8-sig")
+        return json.loads(text.removeprefix("\ufeff"), object_pairs_hook=_unique_keys)
+    except OSError as exc:
+        raise TmError("E_NOT_FOUND", f"cannot read {source}: {exc.strerror}") from None
+    except ValueError as exc:   # malformed JSON, or bytes that are not UTF-8
+        raise TmError("E_SCHEMA", f"{source} is not a UTF-8 JSON file: {exc}") from None
+
+
+def _kind(a, c):
+    one, many = [a.wave_id, a.kind], [a.core, a.from_file]
+    if None not in one and many == [None, None] and not a.commit:
+        return wk.wave_kind(c.client, a.wave_id, a.kind)
+    if None not in many and one == [None, None]:
+        return wk.set_kinds(c.client, a.core, _batch_file(a.from_file), commit=a.commit)
+    return fail("tm wave kind: give <wave_id> <kind>, or --core C --from FILE [--commit]")
+
+
 WAVE_VERBS = {
+    "kind": _kind,
     "list": lambda a, c: wl.wave_list(c.store, c.client, core=a.core, realm=a.realm),
     "rebalance": _rebalance,
     "open": lambda a, c: wv.wave_open(c.store, c.client, a.core_id, a.label, code=a.code, realm=a.realm,
-                                      description=a.description),
+                                      description=a.description, work_kind=a.kind),
     "archive": lambda a, c: wv.wave_archive(c.store, c.client, a.wave_id, mode="commit" if a.commit else "plan",
                                             bullets_md=read_text(a.bullets), title=a.title, realm=a.realm,
                                             force=a.force),
@@ -144,6 +180,14 @@ def _register_wave(w) -> None:
     p.add_argument("--code", help="wave code (default: the last wave's, else the core title's initials)")
     p.add_argument("--realm", help="also list the core in this realm's task_cores")
     p.add_argument("--description")
+    p.add_argument("--kind", help="kind of work (reuse one already in use)")
+    p = w.add_parser("kind", help="set the kind of work of one wave, or of many from a file")
+    p.add_argument("wave_id", nargs="?")
+    p.add_argument("kind", nargs="?", help="kind of work ('' clears it)")
+    p.add_argument("--core", help="task core id, title or basename (with --from)")
+    p.add_argument("--from", dest="from_file", metavar="FILE",
+                   help="UTF-8 JSON object {wave id or code: kind}, or - for stdin")
+    p.add_argument("--commit", action="store_true", help="write the batch (default: preview)")
     p = w.add_parser("rebalance", help="move a wave's branch tasks above the soft cap (12) into overflow waves")
     p.add_argument("wave_id", nargs="?")
     p.add_argument("--all", action="store_true", help="every over-cap wave of every realm (the nightly job)")

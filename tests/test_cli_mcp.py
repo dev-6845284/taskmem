@@ -115,8 +115,10 @@ CLI_ADDED = {"migrate dotpm", "export", "export graph",   # additions since a2ac
              "upgrade",                                 # VAULT MIGRATION B1
              "memory health",                           # MEMORY HEALTH
              "task reserve", "task release",            # TASK LOCK
-             "hooks", "hooks install", "hooks remove", "hooks status"}   # LEASE HOOK
-TOOLS_ADDED = {"task_reserve", "task_release"}          # TASK LOCK (contract 1.3)
+             "hooks", "hooks install", "hooks remove", "hooks status",   # LEASE HOOK
+             "wave kind"}                                   # WAVE GROUPS
+TOOLS_ADDED = {"task_reserve", "task_release",          # TASK LOCK (contract 1.3)
+               "wave_kind"}                             # WAVE GROUPS
 ARGS_ADDED: dict[str, set[str]] = {   # tool -> optional params added since a2ac898 (frozen schema + only these)
     "task_update": {"title", "depends_on", "node"},  # TASK EDIT; node: TASK LOCK
     "memory_topology": {"dismiss"},           # QUIET UPKEEP B1
@@ -125,6 +127,7 @@ ARGS_ADDED: dict[str, set[str]] = {   # tool -> optional params added since a2ac
     "task_done": {"node"},                    # TASK LOCK (fencing)
     "memory_add": {"node"},
     "memory_update": {"node"},
+    "wave_open": {"work_kind"},               # WAVE GROUPS
 }
 
 

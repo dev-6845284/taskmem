@@ -44,14 +44,14 @@ def root(projects: dict[str, TaskItem], bn: str) -> str:
 
 
 def core_waves(idx: VaultIndex) -> dict[str, list[TaskItem]]:
-    """{core basename: its waves in number order}; a wave is a `<CODE>-W<nn>` project below a core."""
+    """{core basename: its waves in (number, path) order}; a wave is a `<CODE>-W<nn>` project below a core."""
     projects, out = _projects(idx), {}
     for item in projects.values():
         m = NUMBER_RE.match(item.title or "")
         core = root(projects, item.basename)
         if m and core != item.basename:
             out.setdefault(core, []).append((int(m.group("n")), item))
-    return {c: [w for _, w in sorted(ws, key=lambda x: x[0])] for c, ws in out.items()}
+    return {c: [w for _, w in sorted(ws, key=lambda x: (x[0], x[1].path))] for c, ws in out.items()}
 
 
 def _pivot(archived: list[bool]) -> int:
@@ -117,7 +117,8 @@ def api_core(client, project: dict) -> dict:
 
 
 def api_waves(projects: list[dict], core_id: str) -> list[tuple[int, str, dict]]:
-    """(number, code or None, project) of every `[<CODE>-]W<nn>` project below the core (any depth)."""
+    """(number, code or None, project) of every `[<CODE>-]W<nn>` project below the core (any depth), in
+    (number, path) order, the order of `core_waves`."""
     by_id, out = {p["id"]: p for p in projects}, []
     for p in projects:
         m, top, seen = NUMBER_RE.match(p.get("title") or ""), p, set()
@@ -127,7 +128,7 @@ def api_waves(projects: list[dict], core_id: str) -> list[tuple[int, str, dict]]
         if m and top["id"] == core_id and p["id"] != core_id:
             code = WAVE_RE.match(p["title"])
             out.append((int(m.group("n")), code.group("code") if code else None, p))
-    return sorted(out, key=lambda x: x[0])
+    return sorted(out, key=lambda x: (x[0], x[2]["path"]))
 
 
 def relink_live(client, core_id: str, archiving: frozenset = frozenset()) -> list[str]:

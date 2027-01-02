@@ -316,7 +316,7 @@ def test_graph_export_shows_holder_activity_lease_and_reservation(store, task, v
     ses.session_attach(store, a, task, now=T0)
     ses.session_attach(store, sub, task, shared=True, now=T0 + timedelta(minutes=2))
     doc = export_graph(vault)
-    assert doc["contract"] == "tram.graph/1.4"
+    assert doc["contract"] == "tram.graph/1.5"
     node = next(n for n in doc["nodes"] if n["key"] == f"pm:{task}")
     assert node["holder"] == a and node["holders"] == sorted([a, sub])
     assert node["holder_active"] == iso_z(T0 + timedelta(minutes=2))

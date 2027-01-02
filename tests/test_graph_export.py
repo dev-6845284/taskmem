@@ -1,4 +1,4 @@
-"""`tm export graph` (contract tram.graph/1.4): nodes, edges, tree, filters, read-only. Synthetic vaults only."""
+"""`tm export graph` (contract tram.graph/1.5): nodes, edges, tree, filters, read-only. Synthetic vaults only."""
 from __future__ import annotations
 
 import json
@@ -108,7 +108,7 @@ def test_contract_1_1_exports_host(world, monkeypatch):
     monkeypatch.setattr("taskmem.core.ops.graph_export.socket.gethostname", lambda: "host-a")
     monkeypatch.setenv("TASKMEM_HOST", "win-box")
     doc = export_graph(world, archived=True)
-    assert CONTRACT == "tram.graph/1.4" and doc["contract"] == "tram.graph/1.4"
+    assert CONTRACT == "tram.graph/1.5" and doc["contract"] == "tram.graph/1.5"
     assert doc["producer"]["host"] == "host-a"
     nodes = _nodes(doc)
     assert nodes["ses-prod-1120-iiiiii"]["host"] == "linux-desk"
@@ -240,3 +240,87 @@ def test_export_matches_json_schema(world, tmp_path):
                          ("tram.graph/2", False), ("tram.graph/11", False), ("tram.graph/1.", False)):
         assert validator.is_valid({**doc, "contract": contract}) is ok, contract
     assert not validator.is_valid({**doc, "producer": {**doc["producer"], "host": 7}})
+
+
+GW_CORE = "Grouped core"
+GW_KINDS = {n: "Alpha work" if n % 2 else "Beta work" for n in range(1, 14)}
+
+
+def _gw_title(n: int) -> str:
+    return "W01 old style" if n == 1 else f"GW-W{n:02d} wave {n:02d}"
+
+
+def _gw_project(root: Path, title: str, rel: str, **meta) -> None:
+    head = {"pm-project": True, "id": f"gw{title.split()[0].lower():0<14}"[:16], "title": title, "taskIds": [],
+            "createdAt": tw.STAMP, "updatedAt": tw.STAMP, **meta}
+    path = root / rel / f"{title}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(taskfront.serialize(head, taskbody.render_project("x", title, "", [])), encoding="utf-8")
+
+
+def _grouped(root: Path, waves: int = 13, kinds: dict | None = None) -> Path:
+    """A core with `waves` waves: W01 in the old style, W02 archived; `kinds`: {number: stored work_kind}."""
+    build(root, {})
+    _gw_project(root, GW_CORE, f"Projects/{GW_CORE}")
+    for n in range(1, waves + 1):
+        extra = {"archived": True} if n == 2 else {}
+        if kinds and n in kinds:
+            extra["work_kind"] = kinds[n]
+        _gw_project(root, _gw_title(n), f"Projects/{GW_CORE}/{_gw_title(n)}",
+                    parent=f"[[Projects/{GW_CORE}/{GW_CORE}]]", **extra)
+    return root
+
+
+def _waves(doc) -> dict:
+    ours = {_gw_title(n) for n in range(1, 14)}
+    return {n["title"]: n for n in doc["nodes"] if n["title"] in ours}
+
+
+def _schema_errors(doc) -> list:
+    text = resources.files("taskmem.schema").joinpath("graph/v1/graph.schema.json").read_text(encoding="utf-8")
+    return [e.message for e in Draft202012Validator(json.loads(text)).iter_errors(doc)]
+
+
+def test_export_carries_kind_and_group(tmp_path):
+    doc = export_graph(_grouped(tmp_path / "v", kinds=GW_KINDS), archived=True)
+    waves = _waves(doc)
+    assert len(waves) == 13 and all("group" in n for n in waves.values())
+    old = waves["W01 old style"]
+    assert (old["kind"], old["work_kind"], old["group"]) == ("project", "Alpha work", "Alpha work")
+    w2 = waves[_gw_title(2)]
+    assert (w2["kind"], w2["work_kind"], w2["group"]) == ("wave", "Beta work", "Beta work")
+    core = next(n for n in doc["nodes"] if n["title"] == GW_CORE)
+    assert "group" not in core and "work_kind" not in core
+    assert _schema_errors(doc) == []
+
+
+def test_archived_waves_count_for_groups(tmp_path):
+    root = _grouped(tmp_path / "v", kinds=GW_KINDS)
+    default, full = _waves(export_graph(root)), _waves(export_graph(root, archived=True))
+    assert len(default) == 12 and _gw_title(2) not in default       # 12 exported, but 13 waves exist
+    assert default[_gw_title(3)]["group"] == full[_gw_title(3)]["group"] == "Alpha work"
+
+
+def test_small_project_has_no_group(tmp_path):
+    doc = export_graph(_grouped(tmp_path / "v", waves=12, kinds=GW_KINDS), archived=True)
+    assert not any("group" in n for n in doc["nodes"])
+    assert {n["work_kind"] for n in _waves(doc).values()} == {"Alpha work", "Beta work"}
+
+
+def test_unusable_kind_counts_as_unsorted(tmp_path):
+    bad = {1: 7, 2: ["Alpha work"], 3: "Cases 2", 4: "x" * 41, 5: "  ", 6: "not sorted yet", 7: {"a": 1}}
+    doc = export_graph(_grouped(tmp_path / "v", kinds={**bad, 8: "  Alpha   work "}), archived=True)
+    waves = _waves(doc)
+    for n in (*bad, 9):
+        assert "work_kind" not in waves[_gw_title(n)] and waves[_gw_title(n)]["group"] == "Not sorted yet", n
+    assert waves[_gw_title(8)]["work_kind"] == waves[_gw_title(8)]["group"] == "Alpha work"
+    assert _schema_errors(doc) == []
+
+
+def test_grouping_changes_no_edges(tmp_path):
+    before = export_graph(_grouped(tmp_path / "a"), archived=True)
+    after = export_graph(_grouped(tmp_path / "b", kinds=GW_KINDS), archived=True)
+    assert before["edges"] and before["edges"] == after["edges"]
+    assert {n["key"]: n["tree_parent"] for n in before["nodes"]} == \
+        {n["key"]: n["tree_parent"] for n in after["nodes"]}
+    assert {n["group"] for n in _waves(before).values()} == {"Not sorted yet 1", "Not sorted yet 2"}

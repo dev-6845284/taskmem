@@ -182,7 +182,7 @@ def test_export_agents_are_public_schema_valid_and_path_free(tmp_path, vault, mo
     monkeypatch.setattr(ac.shutil, "which", host.which)
     doc = export_graph(vault)
     agents = doc["producer"]["agents"]
-    assert doc["contract"] == "tram.graph/1.4" and doc["producer"]["os"] in ("linux", "darwin", "windows")
+    assert doc["contract"] == "tram.graph/1.5" and doc["producer"]["os"] in ("linux", "darwin", "windows")
     assert [a["client"] for a in agents] == ["claude-code", "codex", "antigravity"]
     text = json.dumps(agents).replace('"n/a"', "")   # the one status value with a slash
     for bad in ("/", "\\\\", "sha256", "TASKMEM_VAULT", "SECRET", "TOKEN", str(host.home), str(vault), "tm bin"):

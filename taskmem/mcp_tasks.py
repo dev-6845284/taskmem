@@ -19,7 +19,8 @@ def register(server, run, client, store=None) -> None:
 def _waves(server, run, client, store) -> None:
     @server.tool(name="wave_list", description=(
         "Waves of a task core in number order, in one call: per wave n, title, id, archived, task and done "
-        "counts, `crowded` (tasks with subtasks at or past the advice of 24) and its chain parent; plus "
+        "counts, `crowded` (tasks with subtasks at or past the advice of 24), its chain parent, `work_kind` "
+        "and `group` (null unless the core has more than 12 waves); `kinds` (kinds of work in use); plus "
         "`newest` (the highest-numbered wave: same-kind follow-ups go there; a new kind of work or a "
         "crowded or finished wave gets wave_open), "
         "`newest_open` and `pivot` (the wave attached to the core). core = id, title or basename; "

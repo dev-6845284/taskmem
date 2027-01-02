@@ -167,7 +167,8 @@ def task_scope(task_id: str | None = None, scope_draft: dict | None = None, titl
     "= the check. Titles must not contain # ^ [ ] | \\ / : * ? \" < > % (E_SCHEMA). "
     "E_CAP at the wave/branch hard cap. Pick the wave by kind of work, not by recency: warnings "
     "W_WAVE_FULL (wave crowded), W_WAVE_FIT (new codename family) and W_WAVE_DONE (wave goal done) come "
-    "with `suggest`, the wave_open call to make for the next task of that kind."))
+    "with `suggest`, the wave_open call to make for the next task of that kind (for a crowded wave it "
+    "carries that wave's work_kind: pass it on)."))
 def task_create(title: str, scope: dict, deliverable: str, acceptance: str, wave_id: str | None = None,
                 parent_task_id: str | None = None, depends_on: list[str] | None = None,
                 kind: str = "branch") -> dict:
@@ -209,11 +210,12 @@ def task_update(task_id: str, status: str | None = None, progress: int | None = 
 @server.tool(name="wave_open", description=(
     "Open the next wave of a task core (top-level project) as a sub-project '<CODE>-W<nn> <label>' "
     "with 'prev: [[previous wave]]'. Idempotent by label. realm: also list the core in that realm's "
-    "task_cores (so briefs find the realm's memory)."))
+    "task_cores (so briefs find the realm's memory). work_kind: name the kind of work, reusing a kind "
+    "already in use."))
 def wave_open(core_project_id: str, label: str, code: str | None = None, realm: str | None = None,
-              description: str | None = None) -> dict:
+              description: str | None = None, work_kind: str | None = None) -> dict:
     return _run(lambda: wv.wave_open(_store(), _client(), core_project_id, label, code=code, realm=realm,
-                                     description=description))
+                                     description=description, work_kind=work_kind))
 
 
 @server.tool(name="wave_archive", description=(
@@ -336,6 +338,7 @@ def memory_tree(realm: str) -> list:
 @server.tool(name="upkeep_next", description=(
     "Idle upkeep: the due optimisation jobs in priority order — validate (daily), wave_rebalance (a wave "
     "of any realm above 12 branch tasks), usage_plan (the usage log reached its threshold), wave_archive, "
+    "wave_kind (waves without a kind of work), "
     "memory_summarize (incl. branches with facts idle ≥ 30 d), "
     "topology (weekly). Each job has realm, reason, targets and steps. Do the first job, then call "
     "upkeep_done(job, realm). Read-only; realm omitted = every realm (unlinked_cores: task cores no "

@@ -1,12 +1,16 @@
 """WAVE SPLIT: task_create / task_split advise a new wave (W_WAVE_FULL, W_WAVE_FIT, W_WAVE_DONE)."""
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 from conftest import make_client
 from test_tasks import FakeClient
 
+from taskmem import mcp_server
 from taskmem.core.ops import task as tk
 from taskmem.core.ops import wave_fit as wf
+from taskmem.core.taskstore import TaskStore
 
 S = {"deliverables": 1, "est_calls": 5}
 
@@ -94,3 +98,50 @@ def test_wave_list_flags_crowded_waves():
               "taskCount": count, "doneCount": 0} for n, count in ((1, wf.ADVISE_TOTAL), (2, 3))]
     rows = core_waves([core, *waves], core, "r")["waves"]
     assert [r["crowded"] for r in rows] == [True, False]
+
+
+def _kind_core(vault):
+    ts = TaskStore(vault)
+    return ts, ts.create_project({"title": "Kind core"})["id"]
+
+
+def _kind_wave(ts, core, title, kind=None):
+    return ts.create_project({"title": title, "parentId": core, **({"work_kind": kind} if kind else {})})
+
+
+@pytest.mark.parametrize("kind", ["Looks", None, "Cases 2"], ids=["kind", "none", "unusable"])
+def test_full_wave_suggestion_carries_its_kind(vault, kind):
+    ts, core = _kind_core(vault)
+    wave = _kind_wave(ts, core, "KC-W01 TRAM", kind)
+    for i in range(wf.ADVISE_BRANCH):
+        ts.create_task(wave["id"], {"title": f"TRAM V{i} - x", "tags": ["tm/branch"]})
+    res = tk.task_create(ts, "TRAM V9 - x", {"deliverables": 1, "est_calls": 5}, "d", "a", wave_id=wave["id"])
+    assert res["suggest"].get("work_kind") == ("Looks" if kind == "Looks" else None)
+    assert ("work_kind" in res["suggest"]) == (kind == "Looks")
+    [full] = [w for w in res["warnings"] if w.startswith("W_WAVE_FULL")]
+    assert ("work_kind='Looks'" in full) == (kind == "Looks")
+
+
+def test_only_a_full_wave_suggests_its_kind(vault):
+    ts, core = _kind_core(vault)
+    wave = _kind_wave(ts, core, "KC-W01 TRAM", "Looks")
+    for i in range(wf.MIN_THEMED):
+        ts.create_task(wave["id"], {"title": f"TRAM V{i} - x", "tags": ["tm/branch"]})
+    res = tk.task_create(ts, "OTHER - y", {"deliverables": 1, "est_calls": 5}, "d", "a", wave_id=wave["id"])
+    assert res["suggest"] and "work_kind" not in res["suggest"]
+
+
+def test_task_create_description_mentions_work_kind():
+    tools = {t.name: t for t in asyncio.run(mcp_server.server.list_tools())}
+    assert "work_kind" in tools["task_create"].description
+
+
+def test_full_wave_kind_is_not_paired_with_a_new_codename(vault):
+    ts, core = _kind_core(vault)
+    wave = _kind_wave(ts, core, "KC-W01 TRAM", "Looks")
+    for i in range(wf.ADVISE_BRANCH):
+        ts.create_task(wave["id"], {"title": f"TRAM V{i} - x", "tags": ["tm/branch"]})
+    res = tk.task_create(ts, "OTHER - y", {"deliverables": 1, "est_calls": 5}, "d", "a", wave_id=wave["id"])
+    assert codes(res) == ["W_WAVE_FULL", "W_WAVE_FIT"]
+    assert res["suggest"]["label"] == "OTHER" and "work_kind" not in res["suggest"]
+    assert not any("work_kind=" in w for w in res["warnings"])

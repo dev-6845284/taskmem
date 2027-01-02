@@ -29,6 +29,7 @@ from .chain import WAVE_RE, api_core, api_waves, relink_live
 from .memory import clean_title, summary
 from .realm import find_realm, link_core_to_realm, realm_for_core, taken_ids
 from .task_records import basename, field, is_finished, proj_ref, sections
+from .wave_groups import clean_kind, kind_counts, kind_warnings, match_kind, stored_kind
 
 CLOSED_DAYS = 7      # §4/§5: a wave is archived 7 days after its last task finished
 PACKET_LINES = 6
@@ -51,21 +52,55 @@ def _open_core(client, core_project_id: str) -> dict:
     return core
 
 
+def _core_waves(client, core: dict) -> list[tuple[int, str | None, dict]]:
+    """(number, code or None, project) of every wave of the core (chained, any depth), archived too."""
+    return api_waves(client.list_projects(include_archived=True) or [], core["id"])
+
+
 def _numbered_waves(client, core: dict) -> list[tuple[int, str, dict]]:
-    """(number, code, project) of every `<CODE>-W<nn>` wave of the core (chained, any depth), archived too."""
-    return [w for w in api_waves(client.list_projects(include_archived=True) or [], core["id"]) if w[1]]
+    """The `<CODE>-W<nn>` waves of `_core_waves`."""
+    return [w for w in _core_waves(client, core) if w[1]]
+
+
+def _same_open_wave(numbered: list[tuple[int, str, dict]], label: str, code: str) -> dict | None:
+    for n, c, w in numbered:
+        rest = (w.get("title") or "")[len(f"{c}-W{n:02d}"):].strip()
+        if not w.get("archived") and rest == label and c == code:
+            return w
+    return None
+
+
+def _kind_result(waves: list[dict], wave: dict | None, kind: str | None) -> dict:
+    """work_kind / kinds / warnings of the opened wave. `waves` = the core's waves before this call,
+    `wave` = the one of them being reopened (None for a new wave), `kind` = the kind it has now."""
+    others = [w.get("work_kind") for w in waves if wave is None or w["id"] != wave["id"]]
+    return {"work_kind": kind, "kinds": kind_counts([*others, kind]),
+            "warnings": kind_warnings(kind, kind_counts(others), len(others) + 1)}
+
+
+def _reopen(client, waves: list[dict], wave: dict, kind: str | None) -> dict:
+    """An open wave with this label exists: fill a missing (or unusable) kind, never overwrite one."""
+    have = stored_kind(wave.get("work_kind"))
+    if kind and not have:
+        client.update_project(wave["id"], {"work_kind": kind})
+    return {"project": proj_ref(wave), "prev": None, "existing": True, **_kind_result(waves, wave, have or kind)}
 
 
 def wave_open(store: Store, client, core_project_id: str, label: str, code: str | None = None,
-              realm: str | None = None, description: str | None = None) -> dict:
+              realm: str | None = None, description: str | None = None, work_kind: str | None = None) -> dict:
     """§3.4/§4: open the next wave `<CODE>-W<nn> <label>` as a sub-project of a task core, with
     `prev: [[<previous wave>]]` in its description. Idempotent by label among open waves.
-    With `realm`, the core is also listed in that realm's `task_cores`."""
+    With `realm`, the core is also listed in that realm's `task_cores`. `work_kind` takes the spelling
+    already used in the core."""
     label = " ".join((label or "").split())
     if not label:
         raise TmError("E_SCHEMA", "label is required")
+    kind = clean_kind(work_kind)
     core = _open_core(client, core_project_id)
-    numbered = _numbered_waves(client, core)
+    every = _core_waves(client, core)
+    waves, numbered = [w for _, _, w in every], [w for w in every if w[1]]
+    if kind:
+        kind = match_kind(kind, kind_counts(w.get("work_kind") for w in waves))
     newest = max(numbered, key=lambda x: x[0]) if numbered else None
     if code is None:  # keep the code of the newest wave, else derive one from the core title
         code = newest[1] if newest else core_code(core["title"])
@@ -75,20 +110,19 @@ def wave_open(store: Store, client, core_project_id: str, label: str, code: str 
     def link() -> bool:
         return link_core_to_realm(store, realm, basename(core)) if realm else False
 
-    for n, c, w in numbered:
-        rest = (w.get("title") or "")[len(f"{c}-W{n:02d}"):].strip()
-        if not w.get("archived") and rest == label and c == code:
-            return {"project": proj_ref(w), "prev": None, "existing": True, "realm_linked": link()}
+    same = _same_open_wave(numbered, label, code)
+    if same is not None:
+        return {**_reopen(client, waves, same, kind), "realm_linked": link()}
     title = check_title(f"{code}-W{(newest[0] if newest else 0) + 1:02d} {label}")
     prev = newest[2] if newest else None
     parts = [f"prev: {links.render(basename(prev))}"] if prev is not None else []
     if description and description.strip():
         parts.append(description.strip())
-    proj = client.create_project({"title": title, "parentId": core["id"],
+    proj = client.create_project({"title": title, "parentId": core["id"], **({"work_kind": kind} if kind else {}),
                                   **({"description": "\n\n".join(parts) + "\n"} if parts else {})})
     chained = relink_live(client, core["id"])   # the folder stays under the core; the parent chains
     return {"project": proj_ref(proj), "prev": basename(prev) if prev else None, "existing": False,
-            "realm_linked": link(), "chain": chained}
+            "realm_linked": link(), "chain": chained, **_kind_result(waves, None, kind)}
 
 
 # ---- tsummary lookup ---------------------------------------------------------------------------

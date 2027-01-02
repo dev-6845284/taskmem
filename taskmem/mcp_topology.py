@@ -1,6 +1,6 @@
 """taskmem MCP tools for the shape of a realm across memory and tasks: trunk-owned task cores and wave moves
-(B19), cluster tags and the cluster advisor (B20), memory tree shape (memory_topology, memory_move, memory_delink,
-branch_archive). Registered on the taskmem server by mcp_server.py."""
+(B19), wave kinds of work, cluster tags and the cluster advisor (B20), memory tree shape (memory_topology,
+memory_move, memory_delink, branch_archive). Registered on the taskmem server by mcp_server.py."""
 from __future__ import annotations
 
 from .core.ops import cluster_match as cm
@@ -8,6 +8,7 @@ from .core.ops import clusters as cl
 from .core.ops import realm as rl
 from .core.ops import realm_move as rmv
 from .core.ops import topology as topo
+from .core.ops import wave_kind as wk
 from .core.ops import wave_move as wm
 from .core.ops.task_records import basename
 
@@ -15,6 +16,7 @@ from .core.ops.task_records import basename
 def register(server, run, client, store) -> None:
     _memory(server, run, store)
     _cores(server, run, client, store)
+    _kinds(server, run, client)
     _clusters(server, run, client, store)
 
 
@@ -56,6 +58,16 @@ def _cores(server, run, client, store) -> None:
         "becomes plain text and both cores re-chain. Use it when one core holds two subjects' waves."))
     def wave_move(wave_id: str, core_id: str) -> dict:
         return run(lambda: wm.wave_move(store(), client(), wave_id, core_id))
+
+
+def _kinds(server, run, client) -> None:
+    @server.tool(name="wave_kind", description=(
+        "Set or change a wave's kind of work (1-40 characters, not ending in a separate number (`Cases 2`)); "
+        "\"\" clears it. Reuse a kind already in use (wave_list lists them): it takes the existing spelling. A "
+        "project with more than 12 waves is shown in groups by kind, at most 12 waves each. Archived waves are "
+        "allowed."))
+    def wave_kind(wave_id: str, work_kind: str) -> dict:
+        return run(lambda: wk.wave_kind(client(), wave_id, work_kind))
 
 
 def _clusters(server, run, client, store) -> None:

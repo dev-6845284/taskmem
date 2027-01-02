@@ -16,7 +16,7 @@ from .tasknotes import ARCHIVE_DIR, PROJECTS_DIR, TASKS_DIR, new_task_id, with_e
 from .taskrecords import ancestors
 from .taskwrite import Draft, locked, now_ms_iso, project_path_link, task_link
 
-PROJECT_FIELDS = ("description", "parentId", "icon", "color")
+PROJECT_FIELDS = ("description", "parentId", "icon", "color", "work_kind")
 
 
 def task_rel(project: Item, basename: str, archived: bool) -> str:
@@ -124,6 +124,7 @@ class MoveWrites:
             meta = {"pm-project": True, "id": new_task_id(None, set(self.idx.by_id)), "title": title,
                     "color": fields.get("color") or "#8b72be", "icon": fields.get("icon") or "📋", "taskIds": [],
                     **({"parent": project_path_link(parent)} if parent else {}),
+                    **({"work_kind": fields["work_kind"]} if fields.get("work_kind") else {}),
                     "customFields": [], "teamMembers": [], "savedViews": [], "createdAt": created,
                     "updatedAt": created}
             draft = Draft(self)
@@ -157,7 +158,7 @@ class MoveWrites:
         e["meta"]["parent"] = project_path_link(parent)
 
     def update_project(self, project_id: str, fields: dict, expected_updated_at: str | None = None) -> dict:
-        """description, parentId, icon, color. Titles do not change (the basename is the title)."""
+        """description, parentId, icon, color, work_kind (empty removes it). Titles (basenames) do not change."""
         bad = sorted(set(fields) - set(PROJECT_FIELDS))
         if bad:
             raise TmError("E_SCHEMA", f"update_project cannot change {bad}")
@@ -172,6 +173,8 @@ class MoveWrites:
                     e["desc"] = value or ""
                 elif key == "parentId":
                     self._set_parent(e, item, value)
+                elif key == "work_kind" and not value:
+                    e["meta"].pop(key, None)
                 else:
                     e["meta"][key] = value
             e["meta"]["updatedAt"] = now_ms_iso(item.meta.get("updatedAt"))

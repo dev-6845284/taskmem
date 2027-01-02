@@ -54,7 +54,10 @@ class Draft:
         e = self.entries.get(item.id)
         if e is None:
             desc = task_description(item.body) if item.kind == "task" else project_description(item.body)
-            e = {"item": item, "meta": with_envelope(item.meta), "desc": desc, "rel": item.rel, "new": False}
+            meta = with_envelope(item.meta)
+            if item.kind != "task" and not meta.get("work_kind"):
+                meta.pop("work_kind", None)     # emptied by hand (Obsidian): the schema would refuse the write
+            e = {"item": item, "meta": meta, "desc": desc, "rel": item.rel, "new": False}
             self.entries[item.id] = e
         return e
 
