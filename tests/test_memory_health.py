@@ -136,7 +136,7 @@ def test_cli_health_and_export_block(world, capsys):
     assert res["by_code"]["dead_link"] == 2 and "items" not in res
     doc = export_graph(world)
     nodes = {n["key"]: n for n in doc["nodes"]}
-    assert doc["contract"] == "tram.graph/1.4"
+    assert doc["contract"] == "tram.graph/1.5"
     assert [p["code"] for p in nodes["fact-dead-links-aaaaa2"]["health"]] == ["dead_link", "dead_link"]
     assert "health" not in nodes["fact-use-dev-eeeeee"] and doc["stats"]["health"]["flagged"] == res["flagged"]
     bare = export_graph(world, health=False)

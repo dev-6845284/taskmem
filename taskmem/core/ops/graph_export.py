@@ -1,4 +1,4 @@
-"""`tm export graph`: the vault as one graph document (contract `tram.graph/1.4`, TRAM Kit's graph panel).
+"""`tm export graph`: the vault as one graph document (contract `tram.graph/1.5`, TRAM Kit's graph panel).
 
 Read-only and files-only: one `vault.load()` (tm notes and task notes), no Store, lock, journal or task store,
 and nothing bumps `last_used`. Note bodies are never read into the document: titles and a few frontmatter
@@ -14,6 +14,9 @@ detail: link targets and paths quoted from the body, no other body text), and `s
 
 Agent setup (1.4, agent_check.py): `producer.os` and `producer.agents`, the per-agent setup check of the producing
 host (statuses, closed detail codes and fix ids only; never paths, commands or hashes). `agents=False` leaves it out.
+
+Wave groups (1.5, wave_groups.py): `work_kind` on a wave that has a usable kind, and `group` on every wave of a
+project with more than 12 waves, worked out from all its waves, archived ones included, whatever is exported.
 """
 from __future__ import annotations
 
@@ -34,12 +37,14 @@ from ..vault import TaskItem, VaultIndex, load
 from . import chain, memory_health
 from . import claim as cl
 from .graph_tree import build_tree
+from .wave_groups import group_waves, stored_kind
 
 # a minor only adds fields: 1.1 `host` (session/sub nodes, producer), 1.2 `health`, 1.3 task claims (`holder`,
 # `holders`, `holder_active`, `lease_until`, `reserved_until` on task nodes; `lease_until` on session/sub nodes;
 # later, optional: `producer.tool_lease_hook`, read-only from the producing host's Claude Code settings),
-# 1.4 `producer.os` + `producer.agents` (agent setup check; absent with --no-agents, null when the check failed)
-CONTRACT = "tram.graph/1.4"
+# 1.4 `producer.os` + `producer.agents` (agent setup check; absent with --no-agents, null when the check failed),
+# 1.5 `work_kind` and `group` on wave nodes
+CONTRACT = "tram.graph/1.5"
 DROPPED = {"superseded_by"}
 STRONG = {"up", "side"}
 ROLE_TAGS = {"tm/branch": "branch", "tm/leaf": "leaf"}
@@ -205,6 +210,18 @@ def _task_realms(ex: _Export) -> None:
         ex.nodes[key]["realm"] = listed.get(f"pm:{top.id}") if top else None
 
 
+def _wave_fields(ex: _Export) -> None:
+    """1.5: `work_kind` and `group` of the waves. Runs on all notes, before any filter: a group's name does not
+    depend on what is exported."""
+    for waves in chain.core_waves(ex.idx).values():
+        kinds = {w.basename: stored_kind(w.meta.get("work_kind")) for w in waves}
+        groups = group_waves(list(kinds.items()))
+        for w in waves:
+            node = ex.nodes.get(f"pm:{w.id}")
+            if node and node["path"] == w.path:
+                _optional(node, work_kind=kinds[w.basename], group=groups.get(w.basename))
+
+
 def _task_order(ex: _Export) -> None:
     """A task's `order`: its index in the parent task's `subtaskIds` (else its project's `taskIds`); 0 if absent."""
     for key, node in ex.nodes.items():
@@ -316,6 +333,7 @@ def export_graph(root: Path, realms: list[str] | None = None, archived: bool = F
     _task_holders(ex)
     _task_realms(ex)
     _task_order(ex)
+    _wave_fields(ex)
     _index_warnings(ex)
     health_stats = _health(ex, realms) if health else None
     keep = _kept(ex, realms, archived)

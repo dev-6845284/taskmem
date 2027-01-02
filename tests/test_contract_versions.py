@@ -213,7 +213,7 @@ def test_validate_and_export_report_versions(ahead, capsys):
     assert {"code": "W_VAULT_NEWER", "path": "TaskMem/_meta/vault.md"} in doc["warnings"]
     assert cli.main(["version"]) == 0
     v = json.loads(capsys.readouterr().out)
-    assert (v["tmv"], v["vault_version"], v["contract"], v["graph"]) == (1, 1, "taskmem.contract/1.4", "tram.graph/1.4")
+    assert (v["tmv"], v["vault_version"], v["contract"], v["graph"]) == (1, 1, "taskmem.contract/1.4", "tram.graph/1.5")
 
 
 def test_an_older_record_is_a_warning_and_writes_go_on(ahead):

@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": ["contract", "generated", "scope", "realms", "nodes", "edges", "stats", "warnings"],
   "properties": {
-    "contract": {"type": "string", "pattern": "^tram\\.graph/1(\\.[0-9]+)?$", "description": "tram.graph/1 or a 1.x minor; TaskMem writes tram.graph/1.4 (1.1 added host, 1.2 health, 1.3 task claims, 1.4 producer.os and producer.agents)."},
+    "contract": {"type": "string", "pattern": "^tram\\.graph/1(\\.[0-9]+)?$", "description": "tram.graph/1 or a 1.x minor; TaskMem writes tram.graph/1.5 (1.1 added host, 1.2 health, 1.3 task claims, 1.4 producer.os and producer.agents, 1.5 work_kind and group on waves)."},
     "producer": {
       "type": "object",
       "description": "Who made the document: the TaskMem version, its MCP/CLI contract, the recorded vault version (null when the vault has no record) and, since 1.1, the host name of the machine the vault was read on. Additive in /1.",
@@ -98,6 +98,8 @@
         "tree_parent": {"type": ["string", "null"]},
         "depth": {"type": "integer", "minimum": 0},
         "order": {"type": "integer", "minimum": 0},
+        "work_kind": {"type": "string", "minLength": 1, "description": "waves (1.5): the kind of work; absent when none is set"},
+        "group": {"type": "string", "minLength": 1, "description": "waves (1.5): the group the wave is shown in; on every wave of a project with more than 12 waves (archived ones included), on none otherwise"},
         "role": {"enum": ["branch", "leaf"]},
         "progress": {"type": "number", "minimum": 0, "maximum": 100},
         "priority": {"type": "string", "minLength": 1},
